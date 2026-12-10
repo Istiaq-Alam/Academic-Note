@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Academic notes logo">
+  <rect width="64" height="64" rx="14" fill="#2a2a3d"/>
+  <path d="M13 25.5 32 16l19 9.5L32 35 13 25.5Z" fill="#ffd369"/>
+  <path d="M20 30.2v9.1c0 3.2 5.4 5.7 12 5.7s12-2.5 12-5.7v-9.1L32 35.2l-12-5Z" fill="#7cc4f2"/>
+  <path d="M49.5 27v11.5" stroke="#ffd369" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="49.5" cy="41" r="2.3" fill="#ffd369"/>
+</svg>

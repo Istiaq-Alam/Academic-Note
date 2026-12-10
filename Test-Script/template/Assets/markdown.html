@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Document Reader | {{SITE_TITLE}}</title>
+    <meta
+      name="description"
+      content="Read Markdown notes, guides, and text files from the {{SITE_TITLE}} library."
+    />
+    <link rel="icon" href="../Assets/logo.svg" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/styles/github-dark.min.css"
+    />
+    <style>
+      :root {
+        --bg-dark: #1e1e2e;
+        --bg-card: #23233a;
+        --bg-code: #161622;
+        --accent: #ffd369;
+        --blue: #4b8bff;
+        --link: #7db3ff;
+        --text: #eee;
+        --muted: #aaa;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-blue: rgba(124, 196, 242, 0.28);
+        --font-ui: "Segoe UI", "Manrope", system-ui, -apple-system, sans-serif;
+        --font-read: "Times New Roman", Georgia, serif;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        --radius: 14px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            circle at 18% 0%,
+            rgba(75, 139, 255, 0.09),
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 88% 12%,
+            rgba(255, 211, 105, 0.05),
+            transparent 34%
+          ),
+          var(--bg-dark);
+        color: var(--text);
+        font-family: var(--font-read);
+        line-height: 1.75;
+      }
+
+      a {
+        color: var(--link);
+        text-decoration: none;
+      }
+
+      a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -60px;
+        z-index: 10;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #1e1e2e;
+        font-family: var(--font-ui);
+        font-weight: 700;
+        transition: top 0.18s ease;
+      }
+
+      .skip-link:focus {
+        top: 16px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        border-bottom: 1px solid var(--border);
+        background: rgba(30, 30, 46, 0.92);
+        backdrop-filter: blur(12px);
+      }
+
+      .topbar__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 12px 24px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        color: var(--text);
+        font-family: var(--font-ui);
+      }
+
+      .brand:hover {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        flex-shrink: 0;
+      }
+
+      .brand__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.25;
+      }
+
+      .brand__title {
+        overflow: hidden;
+        color: var(--accent);
+        font-size: 0.98rem;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .brand__sub {
+        color: var(--muted);
+        font-size: 0.72rem;
+        font-weight: 500;
+      }
+
+      .back-link {
+        flex-shrink: 0;
+        padding: 7px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .back-link:hover {
+        border-color: rgba(124, 196, 242, 0.45);
+        background: rgba(124, 196, 242, 0.12);
+        color: var(--folder, #7cc4f2);
+        text-decoration: none;
+      }
+
+      .reader {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 30px 24px 64px;
+      }
+
+      .doc-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-family: var(--font-ui);
+        font-size: 0.76rem;
+      }
+
+      .doc-meta__path {
+        overflow-wrap: anywhere;
+      }
+
+      .doc-meta__raw {
+        padding-left: 14px;
+        border-left: 1px solid var(--border);
+      }
+
+      .copy-button {
+        margin-left: auto;
+        padding: 7px 13px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-family: var(--font-ui);
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease,
+          color 0.18s ease;
+      }
+
+      .copy-button:hover {
+        border-color: rgba(124, 196, 242, 0.45);
+        background: rgba(124, 196, 242, 0.12);
+        color: #7cc4f2;
+      }
+
+      .copy-button:active {
+        transform: translateY(1px);
+      }
+
+      .copy-button.is-copied {
+        border-color: rgba(74, 222, 128, 0.5);
+        background: rgba(74, 222, 128, 0.12);
+        color: #4ade80;
+      }
+
+      .doc {
+        padding: 44px 52px 52px;
+        border: 1px solid var(--border-blue);
+        border-radius: var(--radius);
+        background: rgba(35, 35, 58, 0.96);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      }
+
+      .doc > :first-child {
+        margin-top: 0;
+      }
+
+      .doc > :last-child {
+        margin-bottom: 0;
+      }
+
+      .doc h1,
+      .doc h2,
+      .doc h3,
+      .doc h4,
+      .doc h5,
+      .doc h6 {
+        margin: 1.6em 0 0.55em;
+        color: var(--text);
+        font-family: var(--font-ui);
+        line-height: 1.3;
+        text-wrap: balance;
+      }
+
+      .doc h1 {
+        padding-bottom: 0.35em;
+        border-bottom: 1px solid var(--border);
+        color: var(--accent);
+        font-size: clamp(1.65rem, 4vw, 2.15rem);
+        font-weight: 800;
+      }
+
+      .doc h2 {
+        padding-bottom: 0.3em;
+        border-bottom: 1px solid var(--border);
+        font-size: clamp(1.28rem, 3vw, 1.55rem);
+        font-weight: 700;
+      }
+
+      .doc h3 {
+        font-size: 1.16rem;
+      }
+
+      .doc h4,
+      .doc h5,
+      .doc h6 {
+        color: var(--muted);
+        font-size: 1rem;
+      }
+
+      .doc p,
+      .doc ul,
+      .doc ol,
+      .doc dl {
+        margin: 0 0 1.05em;
+      }
+
+      .doc ul,
+      .doc ol {
+        padding-left: 1.45em;
+      }
+
+      .doc ul {
+        list-style-type: disc;
+      }
+
+      .doc ol {
+        list-style-type: decimal;
+      }
+
+      .doc li {
+        margin: 0.28em 0;
+        padding-left: 0.2em;
+      }
+
+      .doc li::marker {
+        color: var(--blue);
+      }
+
+      .doc li > ul,
+      .doc li > ol {
+        margin: 0.35em 0 0.5em;
+      }
+
+      .doc blockquote {
+        margin: 1.2em 0;
+        padding: 0.7em 1.1em;
+        border-left: 3px solid var(--blue);
+        border-radius: 0 8px 8px 0;
+        background: rgba(75, 139, 255, 0.08);
+        color: #d8d8e6;
+      }
+
+      .doc blockquote p:last-child {
+        margin-bottom: 0;
+      }
+
+      .doc hr {
+        margin: 2em 0;
+        border: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .doc strong {
+        color: #fff;
+        font-weight: 700;
+      }
+
+      .doc code {
+        padding: 0.12em 0.38em;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #ffe6a8;
+        font-family: var(--mono);
+        font-size: 0.86em;
+      }
+
+      .doc pre {
+        margin: 1.1em 0 1.3em;
+        padding: 16px 18px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-code);
+      }
+
+      .doc pre code {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font-size: 0.84rem;
+        line-height: 1.6;
+        white-space: pre;
+      }
+
+      .doc--text {
+        padding: 26px;
+      }
+
+      .doc .text-file {
+        margin: 0;
+        padding: 26px 28px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(12, 12, 24, 0.42);
+        color: #dcdce8;
+        font-family: var(--mono);
+        font-size: 0.88rem;
+        line-height: 1.72;
+        tab-size: 4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      .doc table {
+        width: 100%;
+        margin: 1.3em 0;
+        border-collapse: collapse;
+        font-family: var(--font-ui);
+        font-size: 0.86rem;
+      }
+
+      .doc th,
+      .doc td {
+        padding: 9px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .doc th {
+        background: rgba(75, 139, 255, 0.13);
+        color: #dfe8ff;
+        font-weight: 700;
+      }
+
+      .doc tr:nth-child(even) td {
+        background: rgba(255, 255, 255, 0.025);
+      }
+
+      .doc img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.3em auto;
+        border-radius: 9px;
+      }
+
+      .doc input[type="checkbox"] {
+        margin-right: 0.45em;
+        accent-color: var(--blue);
+      }
+
+      .doc .anchor {
+        margin-left: 0.35em;
+        color: var(--muted);
+        font-size: 0.75em;
+        opacity: 0;
+      }
+
+      .doc h1:hover .anchor,
+      .doc h2:hover .anchor,
+      .doc h3:hover .anchor,
+      .doc .anchor:focus-visible {
+        opacity: 1;
+      }
+
+      .status {
+        padding: 32px;
+        border: 1px dashed rgba(124, 196, 242, 0.35);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.035);
+        color: var(--muted);
+        font-family: var(--font-ui);
+        text-align: center;
+      }
+
+      .status strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text);
+        font-size: 1rem;
+      }
+
+      .status--error {
+        border-color: rgba(248, 113, 113, 0.45);
+        background: rgba(248, 113, 113, 0.06);
+      }
+
+      .status a {
+        font-weight: 600;
+      }
+
+      .footer {
+        margin-top: 26px;
+        color: rgba(255, 255, 255, 0.42);
+        font-family: var(--font-ui);
+        font-size: 0.74rem;
+        text-align: center;
+      }
+
+      .footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 720px) {
+        .topbar__inner {
+          padding: 10px 16px;
+        }
+
+        .brand__sub {
+          display: none;
+        }
+
+        .reader {
+          padding: 22px 14px 44px;
+        }
+
+        .doc {
+          padding: 28px 20px 34px;
+          border-radius: 12px;
+        }
+
+        .doc--text {
+          padding: 14px;
+        }
+
+        .doc .text-file {
+          padding: 18px 16px;
+          font-size: 0.82rem;
+        }
+
+        .doc h1 {
+          font-size: 1.6rem;
+        }
+
+        .doc table {
+          display: block;
+          overflow-x: auto;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="../">
+          <img
+            src="../Assets/logo.svg"
+            alt=""
+            width="38"
+            height="38"
+          />
+          <span class="brand__text">
+            <span class="brand__title">{{SITE_TITLE}}</span>
+            <span class="brand__sub">Document Reader</span>
+          </span>
+        </a>
+        <a class="back-link" href="../">Back to notes</a>
+      </div>
+    </header>
+
+    <main class="reader" id="content">
+      <p class="doc-meta" id="doc-meta" hidden>
+        <span class="doc-meta__path" id="doc-path"></span>
+        <a
+          class="doc-meta__raw"
+          id="doc-raw"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Open raw file</a
+        >
+        <button class="copy-button" id="copy-markdown" type="button" hidden>
+          Copy Markdown
+        </button>
+      </p>
+
+      <div class="status" id="status" role="status" aria-live="polite">
+        <strong>Loading document…</strong>
+        <span>Fetching the file from the notes library.</span>
+      </div>
+
+      <article class="doc" id="doc" hidden></article>
+
+      <footer class="footer">
+        <p>
+          Rendered in your browser ·
+          <a href="../">{{SITE_TITLE}}</a>
+        </p>
+      </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+    <script>
+      (() => {
+        "use strict";
+
+        const status = document.getElementById("status");
+        const doc = document.getElementById("doc");
+        const meta = document.getElementById("doc-meta");
+        const pathLabel = document.getElementById("doc-path");
+        const rawLink = document.getElementById("doc-raw");
+        const copyButton = document.getElementById("copy-markdown");
+        let sourceText = "";
+        let copyLabel = "Copy Markdown";
+
+        function showError(message, fileParam) {
+          status.className = "status status--error";
+          status.replaceChildren();
+          const title = document.createElement("strong");
+          title.textContent = "Could not open this file";
+          const detail = document.createElement("span");
+          detail.textContent = message;
+          status.append(title, detail);
+
+          if (fileParam) {
+            const raw = document.createElement("a");
+            raw.href = fileParam;
+            raw.target = "_blank";
+            raw.rel = "noopener noreferrer";
+            raw.textContent = "Open the raw file instead";
+            raw.style.display = "block";
+            raw.style.marginTop = "10px";
+            status.append(raw);
+          }
+        }
+
+        function escapeHtml(value) {
+          return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function viewerHref(fileUrl) {
+          return `markdown.html?file=${encodeURIComponent(fileUrl.pathname)}`;
+        }
+
+        function copyWithFallback(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+          }
+
+          return new Promise((resolve, reject) => {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.top = "-1000px";
+            textarea.style.opacity = "0";
+            document.body.append(textarea);
+            textarea.select();
+
+            try {
+              const copied = document.execCommand("copy");
+              textarea.remove();
+              if (copied) resolve();
+              else reject(new Error("Copy command failed"));
+            } catch (error) {
+              textarea.remove();
+              reject(error);
+            }
+          });
+        }
+
+        copyButton.addEventListener("click", async () => {
+          if (!sourceText) return;
+          try {
+            await copyWithFallback(sourceText);
+            copyButton.textContent = "Copied";
+            copyButton.classList.add("is-copied");
+          } catch (error) {
+            copyButton.textContent = "Copy failed";
+          }
+
+          window.setTimeout(() => {
+            copyButton.textContent = copyLabel;
+            copyButton.classList.remove("is-copied");
+          }, 1800);
+        });
+
+        function resolveContentUrls(root, fileUrl) {
+          root
+            .querySelectorAll("a[href], img[src], source[src]")
+            .forEach((element) => {
+              const attribute = element.tagName === "A" ? "href" : "src";
+              const value = element.getAttribute(attribute);
+              if (!value || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(value))
+                return;
+
+              let resolved;
+              try {
+                resolved = new URL(value, fileUrl);
+              } catch (error) {
+                return;
+              }
+
+              if (
+                attribute === "href" &&
+                /\.(md|markdown)$/i.test(resolved.pathname)
+              ) {
+                element.setAttribute("href", viewerHref(resolved));
+              } else {
+                element.setAttribute(attribute, resolved.href);
+              }
+            });
+
+          root.querySelectorAll('a[href^="http"]').forEach((anchor) => {
+            let url;
+            try {
+              url = new URL(anchor.href, window.location.href);
+            } catch (error) {
+              return;
+            }
+            if (url.origin === window.location.origin) return;
+            anchor.target = "_blank";
+            anchor.rel = "noopener noreferrer";
+          });
+        }
+
+        function addHeadingLinks(root) {
+          root.querySelectorAll("h1, h2, h3").forEach((heading) => {
+            if (!heading.id) {
+              heading.id = heading.textContent
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "");
+            }
+            if (!heading.id) return;
+            const anchor = document.createElement("a");
+            anchor.className = "anchor";
+            anchor.href = `#${heading.id}`;
+            anchor.textContent = "#";
+            anchor.setAttribute("aria-label", "Link to this section");
+            heading.append(anchor);
+          });
+        }
+
+        async function run() {
+          const fileParam = new URLSearchParams(window.location.search).get(
+            "file",
+          );
+          if (!fileParam) {
+            showError(
+              "No file was provided. Open a note from the notes library.",
+            );
+            return;
+          }
+
+          let fileUrl;
+          try {
+            fileUrl = new URL(fileParam, window.location.href);
+          } catch (error) {
+            showError("The file path is not valid.", fileParam);
+            return;
+          }
+
+          if (fileUrl.origin !== window.location.origin) {
+            showError(
+              "Only files from this notes library can be opened here.",
+              fileParam,
+            );
+            return;
+          }
+
+          const fileName = decodeURIComponent(
+            fileUrl.pathname.split("/").pop() || "Document",
+          );
+          document.title = `${fileName} | {{SITE_TITLE}}`;
+          rawLink.href = fileUrl.href;
+          pathLabel.textContent = decodeURIComponent(fileUrl.pathname);
+          meta.hidden = false;
+
+          let response;
+          try {
+            response = await fetch(fileUrl.href, { cache: "no-store" });
+          } catch (error) {
+            showError(
+              "The request failed. Check your connection and try again.",
+              fileUrl.href,
+            );
+            return;
+          }
+
+          if (!response.ok) {
+            showError(`The server returned ${response.status}.`, fileUrl.href);
+            return;
+          }
+
+          const rawText = (await response.text()).replace(/^\uFEFF/, "");
+          const isPlainText = /\.txt$/i.test(fileUrl.pathname);
+          sourceText = isPlainText
+            ? rawText
+            : rawText.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+
+          if (isPlainText) {
+            const pre = document.createElement("pre");
+            pre.className = "text-file";
+            pre.textContent = sourceText;
+            doc.classList.add("doc--text");
+            doc.replaceChildren(pre);
+            copyLabel = "Copy Text";
+          } else {
+            if (!window.marked || !window.DOMPurify || !window.hljs) {
+              showError(
+                "The markdown renderer could not be loaded. Check your connection and reload.",
+              );
+              return;
+            }
+
+            const rendered = window.marked.parse(sourceText, {
+              gfm: true,
+              breaks: false,
+              headerIds: false,
+              mangle: false,
+            });
+            const clean = window.DOMPurify.sanitize(rendered, {
+              USE_PROFILES: { html: true },
+              ADD_ATTR: ["target"],
+            });
+
+            doc.innerHTML = clean;
+            resolveContentUrls(doc, fileUrl);
+            addHeadingLinks(doc);
+            doc.querySelectorAll("pre code").forEach((block) => {
+              window.hljs.highlightElement(block);
+            });
+          }
+
+          copyButton.textContent = copyLabel;
+          copyButton.hidden = false;
+          status.hidden = true;
+          doc.hidden = false;
+        }
+
+        run().catch((error) => {
+          showError(
+            error && error.message
+              ? error.message
+              : "An unexpected error occurred.",
+          );
+        });
+      })();
+    </script>
+  </body>
+</html>

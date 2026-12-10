@@ -1,0 +1,65 @@
+name: Auto-Index
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Remove expired "New" badges even when nobody pushes.
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    name: Rebuild file index
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          # Full history is needed to date each file for the New badge.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild and commit index
+        run: |
+          git config user.name "Auto-Index"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            echo "Auto-Index attempt $attempt"
+            git fetch origin main
+            git reset --hard origin/main
+            python3 -B tools/build_site.py
+            git add -A
+
+            if git diff --cached --quiet; then
+              echo "No index changes to commit."
+              exit 0
+            fi
+
+            git commit -m "Auto-Index: update file list [skip ci]"
+
+            if git push origin HEAD:main; then
+              echo "Index push succeeded."
+              exit 0
+            fi
+
+            echo "Push raced with another update; retrying..."
+            sleep 5
+          done
+
+          echo "Could not push the updated index after 3 attempts." >&2
+          exit 1

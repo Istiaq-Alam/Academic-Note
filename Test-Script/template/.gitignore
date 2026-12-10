@@ -1,0 +1,17 @@
+# Files the site never needs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor folders
+.idea/
+.vscode/
