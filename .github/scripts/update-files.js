@@ -48,39 +48,47 @@ const IGNORED_NAMES = new Set([
   "Thumbs.db",
 ]);
 
-const CURRENT_COURSE_DIRS = [
-  "CSE Class Notes/Computer Graphics",
-  "CSE Class Notes/Machine Learning",
-  "CSE Class Notes/VLSI Design",
-];
-
 /**
  * Each section maps to the folders whose files belong in it.
  * Immediate subfolders become folder tiles; files are collected recursively.
+ *
+ * Class Lectures owns every folder inside `CSE Class Notes` that the Archive
+ * section does not already document, so a newly created course folder shows up
+ * there without touching this file. Archive only keeps tracking the folders it
+ * already lists. Lab Reports, Resource and Books adopt every new subfolder.
  */
-const SECTIONS = [
-  {
-    id: "class-lectures",
-    roots: CURRENT_COURSE_DIRS,
-  },
-  {
-    id: "lab-reports",
-    roots: ["Lab Reports"],
-  },
-  {
-    id: "resource",
-    roots: ["Resource"],
-  },
-  {
-    id: "books",
-    roots: ["Books"],
-  },
-  {
-    id: "archive",
-    roots: ["CSE Class Notes", "Presentation"],
-    exclude: [...CURRENT_COURSE_DIRS, "Presentation/template"],
-  },
-];
+function buildSections(html) {
+  const archived = archiveCoveredDirs(html);
+
+  return [
+    {
+      id: "class-lectures",
+      roots: ["CSE Class Notes"],
+      exclude: [...archived],
+    },
+    {
+      id: "lab-reports",
+      roots: ["Lab Reports"],
+    },
+    {
+      id: "resource",
+      roots: ["Resource"],
+    },
+    {
+      id: "books",
+      roots: ["Books"],
+    },
+    {
+      id: "archive",
+      roots: ["CSE Class Notes", "Presentation"],
+      exclude: ["Presentation/template"],
+      folderFilter: (folder) =>
+        folder.rootGroup ||
+        archived.has(folder.rel) ||
+        folder.rel.startsWith("Presentation/"),
+    },
+  ];
+}
 
 const ROOT_FOLDER_TITLES = {
   Books: "Additional Books",
@@ -240,6 +248,30 @@ function collectSectionFolders(section) {
   }
 
   return folders.sort((a, b) => naturalSort(a.rel, b.rel));
+}
+
+/** Local CSE Class Notes folders that the Archive section already links. */
+function archiveCoveredDirs(html) {
+  const range = sectionRange(html, "archive");
+  if (!range) return new Set();
+
+  const sectionHtml = html.slice(range.start, range.end);
+  const dirs = new Set();
+  const anchorPattern =
+    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  let match;
+
+  while ((match = anchorPattern.exec(sectionHtml)) !== null) {
+    const rel = localPathFromHref(match[1] ?? match[2] ?? match[3] ?? "");
+    if (!rel) continue;
+
+    const parts = rel.split("/");
+    if (parts.length >= 2 && parts[0] === "CSE Class Notes") {
+      dirs.add(`${parts[0]}/${parts[1]}`);
+    }
+  }
+
+  return dirs;
 }
 
 function sectionRange(html, id) {
@@ -545,11 +577,12 @@ function run() {
   html = stale.html;
 
   const allDetails = collectDetails(html);
+  const sections = buildSections(html);
   const insertions = [];
   let addedFiles = 0;
   let addedFolders = 0;
 
-  for (const section of SECTIONS) {
+  for (const section of sections) {
     const range = sectionRange(html, section.id);
     if (!range) {
       console.warn(`Section #${section.id} not found, skipping.`);
@@ -566,7 +599,9 @@ function run() {
       for (const rel of info.anchors) sectionLinked.add(rel);
     }
 
-    const folders = collectSectionFolders(section);
+    const folders = collectSectionFolders(section).filter(
+      (folder) => !section.folderFilter || section.folderFilter(folder),
+    );
     const newFolders = [];
 
     for (const folder of folders) {
@@ -631,7 +666,7 @@ function run() {
 
   fs.writeFileSync(INDEX_FILE, html, "utf8");
   console.log(
-    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${SECTIONS.length} section(s); removed ${stale.removed} stale link(s).`,
+    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${sections.length} section(s); removed ${stale.removed} stale link(s).`,
   );
 }
 

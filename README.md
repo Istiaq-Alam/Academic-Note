@@ -110,16 +110,16 @@ This means new entries only need to be added to the `<details>` lists. They auto
 
 ## How notes are organised
 
-| Page section       | Source folders                                                         |
-| ------------------ | ---------------------------------------------------------------------- |
-| Class Lectures     | `CSE Class Notes/Computer Graphics`, `Machine Learning`, `VLSI Design` |
-| Lab Reports        | immediate subfolders of `Lab Reports/`                                 |
-| Assignment & Notes | hand-written entries (assignment images, hand notes)                   |
-| Resource           | immediate subfolders of `Resource/`                                    |
-| Books              | immediate subfolders of `Books/`, plus top-level books                 |
-| Archive            | remaining `CSE Class Notes/` subfolders, plus `Presentation/`          |
+| Page section       | Source folders                                                    |
+| ------------------ | ----------------------------------------------------------------- |
+| Class Lectures     | every `CSE Class Notes/` subfolder the Archive does not list      |
+| Lab Reports        | immediate subfolders of `Lab Reports/`                            |
+| Assignment & Notes | hand-written entries (assignment images, hand notes)              |
+| Resource           | immediate subfolders of `Resource/`                               |
+| Books              | immediate subfolders of `Books/`, plus top-level books            |
+| Archive            | the `CSE Class Notes/` subfolders it already lists, plus `Presentation/` |
 
-Folder mapping lives in the `SECTIONS` array in `.github/scripts/update-files.js`. Current-course directories are listed in `CURRENT_COURSE_DIRS`. Everything else under `CSE Class Notes/` goes to Archive.
+Folder mapping lives in the `buildSections()` function in `.github/scripts/update-files.js`. A folder you create in `CSE Class Notes/` appears in Class Lectures on the next File-Indexer run; folders created under `Lab Reports/`, `Resource/`, or `Books/` appear in their own sections. Archive keeps only the folders it already documents, so old courses are never duplicated into Class Lectures.
 
 `Routine/` is intentionally not indexed as folder tiles because the routine is a dedicated table, not a file list. `Presentation/template/` is excluded as a working template folder.
 
