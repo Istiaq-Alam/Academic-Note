@@ -1,4 +1,4 @@
-name: Auto-index study files
+name: File-Indexer
 
 on:
   push:
@@ -16,7 +16,8 @@ permissions:
   contents: write
 
 jobs:
-  update-index:
+  file-indexer:
+    name: File-Indexer
     runs-on: ubuntu-latest
 
     steps:
@@ -33,12 +34,12 @@ jobs:
 
       - name: Commit updated index
         run: |
-          git config user.name "github-actions[bot]"
+          git config user.name "File-Indexer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if git diff --cached --quiet; then
             echo "No index changes to commit."
             exit 0
           fi
-          git commit -m "chore: auto-index study files [skip ci]"
+          git commit -m "File-Indexer: update study file index [skip ci]"
           git push

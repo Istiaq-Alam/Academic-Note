@@ -4,9 +4,9 @@
  *
  * The page already renders folder tiles from the static
  * <details><summary>...</summary><ol><li><a>...</a></li></ol></details> markup
- * inside every section.info-card. This script keeps that architecture and only
- * appends files that are not linked yet, so hand-written entries, labels and
- * external links are never touched.
+ * inside every section.info-card. This script keeps that architecture, appends
+ * files that are not linked yet, and removes hand-written local links whose
+ * files no longer exist. Labels and external links are never rewritten.
  *
  * Run from the repository root:
  *   node .github/scripts/update-files.js
@@ -313,6 +313,71 @@ function localPathFromHref(rawHref) {
   return cleaned;
 }
 
+function fileExists(relativePath) {
+  const cleaned = normalizePath(relativePath).replace(/^\/+/, '');
+  if (!cleaned) return false;
+  const absolute = path.resolve(ROOT, cleaned);
+  if (absolute !== ROOT && !absolute.startsWith(`${ROOT}${path.sep}`)) return false;
+  return fs.existsSync(absolute) && fs.statSync(absolute).isFile();
+}
+
+/**
+ * Remove hand-written list items that point only at local files which no
+ * longer exist. Auto-generated items are removed earlier with their markers.
+ */
+function removeStaleLinks(html) {
+  const details = collectDetails(html);
+  if (details.length === 0) return { html, removed: 0 };
+
+  const ranges = details.map((node) => ({ start: node.start, end: node.closeEnd }));
+  const listItemPattern = /<li\b[^>]*>[\s\S]*?<\/li\s*>/gi;
+  const removals = [];
+  let match;
+
+  while ((match = listItemPattern.exec(html)) !== null) {
+    const insideDetails = ranges.some(
+      (range) => match.index >= range.start && match.index < range.end
+    );
+    if (!insideDetails) continue;
+
+    const body = match[0];
+    if (/<details\b/i.test(body)) continue;
+
+    const anchors = [
+      ...body.matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)
+    ];
+    const locals = anchors
+      .map((anchor) => localPathFromHref(anchor[1] ?? anchor[2] ?? anchor[3] ?? ''))
+      .filter(Boolean);
+    if (locals.length === 0) continue;
+
+    const hasExternalLink = anchors.some((anchor) => {
+      const href = decodeEntities(anchor[1] ?? anchor[2] ?? anchor[3] ?? '').trim();
+      return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
+    });
+    if (hasExternalLink) continue;
+
+    if (locals.every((relativePath) => !fileExists(relativePath))) {
+      removals.push({ start: match.index, end: listItemPattern.lastIndex, text: '' });
+    }
+  }
+
+  if (removals.length === 0) return { html, removed: 0 };
+
+  removals.sort((a, b) => b.start - a.start);
+  let cleaned = html;
+  let removed = 0;
+  let lastStart = Infinity;
+  for (const removal of removals) {
+    if (removal.end > lastStart) continue;
+    cleaned = cleaned.slice(0, removal.start) + removal.text + cleaned.slice(removal.end);
+    lastStart = removal.start;
+    removed += 1;
+  }
+
+  return { html: cleaned, removed };
+}
+
 function describeDetails(html, node, section) {
   const innerStart = node.openEnd;
   const innerEnd = node.end;
@@ -451,6 +516,9 @@ function run() {
   );
   html = html.replace(markerPattern, '');
 
+  const stale = removeStaleLinks(html);
+  html = stale.html;
+
   const allDetails = collectDetails(html);
   const insertions = [];
   let addedFiles = 0;
@@ -529,7 +597,7 @@ function run() {
 
   fs.writeFileSync(INDEX_FILE, html, 'utf8');
   console.log(
-    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${SECTIONS.length} section(s).`
+    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${SECTIONS.length} section(s); removed ${stale.removed} stale link(s).`
   );
 }
 
