@@ -212,7 +212,7 @@ Focus uses a visible yellow outline. There is no colour-only state.
   - Link: miniature browser chrome.
   - Fallback: paper sheet with file icon and extension.
 - File name clamps to two lines; metadata is a type badge plus “Local file” or “External link”.
-- Markdown cards route to `Assets/markdown.html`; every other card opens the file directly.
+- Markdown and `.txt` cards route to `Assets/markdown.html`; every other card opens the file directly.
 
 ### Folder dialog
 
@@ -223,14 +223,15 @@ Focus uses a visible yellow outline. There is no colour-only state.
 - Close button is a 44×44 target with a clear focus ring.
 - Empty state is a single centered message.
 
-### Markdown reader (`Assets/markdown.html`)
+### Document reader (`Assets/markdown.html`)
 
 A separate reading surface that inherits the same palette.
 
-- Top bar: logo, site name, “Markdown Reader” subtitle, “Back to notes”.
-- Document meta: decoded file path, “Open raw file”, and a “Copy Markdown” button.
-- Copy button copies the raw Markdown source. It switches to a green “Copied” state for 1.8 seconds; a denied clipboard permission shows “Copy failed” instead.
-- A leading YAML front-matter block (`--- … ---`) is stripped before rendering.
+- Top bar: logo, site name, “Document Reader” subtitle, “Back to notes”.
+- Document meta: decoded file path, “Open raw file”, and a “Copy Markdown” / “Copy Text” button.
+- Copy button copies the raw source. It switches to a green “Copied” state for 1.8 seconds; a denied clipboard permission shows “Copy failed” instead.
+- A leading YAML front-matter block (`--- … ---`) is stripped before Markdown rendering.
+- Plain `.txt` files bypass Markdown parsing and are shown in a `pre` panel with `white-space: pre-wrap`, `overflow-wrap: anywhere`, and a four-space tab width. The panel uses a near-black background, a 10px radius, and 1.72 line height.
 - Reading card: `max-width: 1020px` shell, `#23233a` document surface, `44px 52px` padding.
 - Body uses Times New Roman for reading; headings use the UI font.
 - `h1` is yellow with a divider; `h2` is white with a divider; `h3` is white.
@@ -274,7 +275,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 - Folder tiles and close controls meet the 44px touch target guidance.
 - The page must keep browser zoom enabled; do not reintroduce `user-scalable=no` or `maximum-scale=1`.
 - Decorative SVG and preview art use `aria-hidden="true"`.
-- The markdown reader has a skip link, a live loading/error region, and semantic headings.
+- The document reader has a skip link, a live loading/error region, and semantic headings. Plain text is exposed as preformatted content.
 - Text is never communicated by colour alone; icons and labels accompany file types and states.
 
 ---
@@ -285,7 +286,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 - Header and routine table scroll horizontally on narrow screens instead of crushing columns.
 - Folder dialog width and height are viewport-clamped so it never overflows.
 - Folder grid and file grid reflow with `auto-fill`.
-- The markdown reader is fully responsive down to phone widths; its top bar, document padding, and tables adapt at `720px`.
+- The document reader is fully responsive down to phone widths; its top bar, document padding, and tables adapt at `720px`.
 - Do not replace the desktop-first archive with a generic mobile card stack without an explicit redesign request.
 
 ---
@@ -308,7 +309,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 - Keep `<details><summary><ol><li><a>` as the no-JS source of truth.
 - Add new file types through the existing `data-type` and icon system.
 - Test generated links with spaces, `&`, `#`, and apostrophes in filenames.
-- Keep the markdown reader on the same dark palette and typographic hierarchy.
+- Keep the document reader on the same dark palette and typographic hierarchy.
 
 **Do not**
 
@@ -329,7 +330,7 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 | Folder tiles, dialog, previews  | `index.html` inline FILE MANAGER script             |
 | Auto-indexing                   | `.github/scripts/update-files.js`                   |
 | CI indexing workflow            | `.github/workflows/auto-index.yml`                  |
-| Markdown reading experience     | `Assets/markdown.html`                              |
+| Document reading experience     | `Assets/markdown.html`                              |
 | Legacy/experimental assets      | `Assets/`, `old.html` (not loaded by the live page) |
 
 When a future change needs a new token, add it to `:root` and to this document in the same change.

@@ -6779,6 +6779,60 @@
             </ol>
           </details>
           <details>
+            <summary>VLSI Design Lab</summary>
+            <ol>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/DSCH2-Microwind%20Installation.md"
+                  target="_blank"
+                  >DSCH2-Microwind Installation.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-01%20Create%20Basic%20Logic%20Gates.md"
+                  target="_blank"
+                  >Lab-01 Create Basic Logic Gates.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-02%20Implement%20Sequential%20Logic%20Circuits.md"
+                  target="_blank"
+                  >Lab-02 Implement Sequential Logic Circuits.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-03%20Implement%20Half%20Adder%20%26%20Full%20Adder.md"
+                  target="_blank"
+                  >Lab-03 Implement Half Adder &amp; Full Adder.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-04%20Implement%20FlipFlop%20Circuits.md"
+                  target="_blank"
+                  >Lab-04 Implement FlipFlop Circuits.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-05%20Stick%20Diagram%20in%20Microwind.md"
+                  target="_blank"
+                  >Lab-05 Stick Diagram in Microwind.md</a
+                >
+              </li>
+              <li>
+                <a
+                  href="CSE%20Class%20Notes/VLSI%20Design%20Lab/Lab-06%20XOR%20Gate%20in%20microwind.md"
+                  target="_blank"
+                  >Lab-06 XOR Gate in microwind.md</a
+                >
+              </li>
+            </ol>
+          </details>
+          <details>
             <summary>Presentation</summary>
             <ol>
               <li>
@@ -7609,15 +7663,15 @@
           return preview;
         }
 
-        const MARKDOWN_VIEWER = "Assets/markdown.html";
+        const DOCUMENT_VIEWER = "Assets/markdown.html";
 
-        function markdownViewerHref(file) {
+        function documentViewerHref(file) {
           if (file.isExternal) return "";
-          if (file.ext !== "md" && file.ext !== "markdown") return "";
+          if (!["md", "markdown", "txt"].includes(file.ext)) return "";
           try {
             const url = new URL(file.href, window.location.href);
             if (url.origin !== window.location.origin) return "";
-            return `${MARKDOWN_VIEWER}?file=${encodeURIComponent(url.pathname)}`;
+            return `${DOCUMENT_VIEWER}?file=${encodeURIComponent(url.pathname)}`;
           } catch (error) {
             return "";
           }
@@ -7626,7 +7680,7 @@
         function createFileCard(file) {
           const card = document.createElement("a");
           card.className = "file-card";
-          card.href = markdownViewerHref(file) || file.href;
+          card.href = documentViewerHref(file) || file.href;
           card.target = "_blank";
           card.rel = "noopener noreferrer";
           card.setAttribute(

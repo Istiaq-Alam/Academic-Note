@@ -14,7 +14,7 @@ A static academic library for Notre Dame University Bangladesh CSE-20 students. 
 - [How notes are organised](#how-notes-are-organised)
 - [File manager](#file-manager)
 - [File-Indexer: automatic indexing](#file-indexer-automatic-indexing)
-- [Markdown reader](#markdown-reader)
+- [Document reader](#document-reader)
 - [Running locally](#running-locally)
 - [Adding or removing notes](#adding-or-removing-notes)
 - [Deployment](#deployment)
@@ -35,7 +35,7 @@ A static academic library for Notre Dame University Bangladesh CSE-20 students. 
 - **Books** by subject, plus `NotesForProfessionals` references.
 - **Archive** of previous courses and presentations.
 - **Folder dialog** with grid/list views and rich previews for PDFs, images, text, Markdown, links, and YouTube.
-- **Markdown reader** for local `.md` notes and guides.
+- **Document reader** for local `.md` notes and `.txt` files.
 - **No backend, no database, no build step.** Everything is static HTML, CSS, and JavaScript.
 
 ---
@@ -45,7 +45,7 @@ A static academic library for Notre Dame University Bangladesh CSE-20 students. 
 ```text
 GitHub repository
    ├── index.html                  # the whole academic site (markup + CSS + JS)
-   ├── Assets/markdown.html        # same-origin markdown reader
+   ├── Assets/markdown.html        # same-origin document reader
    ├── note folders                # CSE Class Notes/, Lab Reports/, Books/, Resource/, Presentation/
    │
    ├── .github/scripts/update-files.js
@@ -55,7 +55,7 @@ GitHub repository
           └── runs File-Indexer on pushes, commits the updated index.html
 ```
 
-The site is deliberately dependency-free at runtime except for CDN libraries already used for icons, PDF previews, and the Markdown reader. There is no package manifest, bundler, or server code.
+The site is deliberately dependency-free at runtime except for CDN libraries already used for icons, PDF previews, and the document reader. There is no package manifest, bundler, or server code.
 
 ### Two layers of navigation
 
@@ -91,7 +91,7 @@ This means new entries only need to be added to the `<details>` lists. They auto
 | Path                               | Purpose                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `index.html`                       | The entire academic site: markup, CSS, routine logic, and file manager.                                                    |
-| `Assets/markdown.html`             | Markdown reading page. Loads `?file=<path>` and renders the file.                                                          |
+| `Assets/markdown.html`             | Document reading page. Loads `?file=<path>` and renders Markdown or plain text.                                            |
 | `.github/scripts/update-files.js`  | Zero-dependency indexer. Scans note folders, adds missing files, removes stale links.                                      |
 | `.github/workflows/auto-index.yml` | GitHub Actions workflow named **File-Indexer**.                                                                            |
 | `CSE Class Notes/`                 | Course notes, slides, assignments, and lab material.                                                                       |
@@ -103,7 +103,7 @@ This means new entries only need to be added to the `<details>` lists. They auto
 | `404.html`                         | Static not-found page.                                                                                                     |
 | `site.webmanifest`                 | PWA manifest.                                                                                                              |
 | `old.html`                         | Legacy page kept for reference; not linked from the live site.                                                             |
-| `Assets/`                          | Markdown reader plus legacy source files and misc assets. `style.css` and `script.js` here are not loaded by `index.html`. |
+| `Assets/`                          | Document reader plus legacy source files and misc assets. `style.css` and `script.js` here are not loaded by `index.html`. |
 | `DESIGN.md`                        | Design system and interaction reference.                                                                                   |
 
 ---
@@ -152,9 +152,9 @@ Hovering lifts the tile and slides the paper out of the folder. Clicking opens t
   - **Other files** — paper-sheet fallback with file icon and extension.
 - Escape, backdrop click, and the close button all close the dialog and restore focus.
 
-### Markdown links
+### Reader links
 
-When the file manager creates a card for a local `.md` or `.markdown` file, the link is routed to `Assets/markdown.html?file=<path>` instead of the raw file. External GitHub `README.md` links remain normal GitHub links because they are not local files.
+When the file manager creates a card for a local `.md`, `.markdown`, or `.txt` file, the link is routed to `Assets/markdown.html?file=<path>` instead of the raw file. External GitHub `README.md` links remain normal GitHub links because they are not local files.
 
 ---
 
@@ -246,9 +246,9 @@ Only local links whose target no longer exists are removed.
 
 ---
 
-## Markdown reader
+## Document reader
 
-Local Markdown files open in `Assets/markdown.html`, a same-origin reading page.
+Local Markdown and plain-text files open in `Assets/markdown.html`, a same-origin reading page. Markdown is rendered; `.txt` files are shown in a wrapped monospace panel with their spacing preserved.
 
 ### URL format
 
@@ -256,10 +256,10 @@ Local Markdown files open in `Assets/markdown.html`, a same-origin reading page.
 /Assets/markdown.html?file=/Resource/Cheat%20sheet/SKILL.md
 ```
 
-The `file` value is a site-relative path. The page:
+The `file` value is a site-relative path. For Markdown, the page:
 
 1. validates that the path is same-origin,
-2. fetches the Markdown file,
+2. fetches the file,
 3. renders it with `marked`,
 4. sanitises the HTML with `DOMPurify`,
 5. highlights code blocks with `highlight.js`,
@@ -267,19 +267,21 @@ The `file` value is a site-relative path. The page:
 7. rewrites relative links and images against the Markdown file’s directory,
 8. routes links to other local `.md` files back through the reader.
 
-The reader uses the same dark palette, typography, and card language as the main site. It includes loading and error states, a raw-file link, a back link, and a **Copy Markdown** button that copies the original source. A leading YAML front-matter block is stripped before rendering so skill files and documentation start at their first real heading.
+For `.txt` files it skips Markdown parsing and the CDN libraries, escaping the source into a preformatted panel. Long lines wrap, whitespace is preserved, and tabs use a four-space width.
+
+The reader uses the same dark palette, typography, and card language as the main site. It includes loading and error states, a raw-file link, a back link, and a **Copy Markdown** / **Copy Text** button that copies the original source. A leading YAML front-matter block is stripped before Markdown rendering so skill files and documentation start at their first real heading.
 
 ### Why not Folder Lens directly?
 
 [Folder Lens](https://folder-lens.pages.dev/) is a local-folder visualiser. It reads files through the File System Access API or drag-and-drop and does not expose a URL query, hash, or `postMessage` API for loading a remote file. Linking it to a Markdown URL would open its welcome screen, not a rendered document.
 
-For that reason this site includes its own reader. If Folder Lens adds a remote-file loader later, the integration point is the `MARKDOWN_VIEWER` constant in the `index.html` file manager script:
+For that reason this site includes its own reader. If Folder Lens adds a remote-file loader later, the integration point is the `DOCUMENT_VIEWER` constant in the `index.html` file manager script:
 
 ```js
-const MARKDOWN_VIEWER = "Assets/markdown.html";
+const DOCUMENT_VIEWER = "Assets/markdown.html";
 ```
 
-Change that constant and the link format in `markdownViewerHref()` to redirect Markdown cards to the new viewer.
+Change that constant and the link format in `documentViewerHref()` to redirect local document cards to the new viewer.
 
 ### Dependencies
 
@@ -415,13 +417,13 @@ If you add a new section, give it an `id` that matches a `<section id="...">` in
 - Confirm the repository allows GitHub Actions to write (`permissions: contents: write`).
 - If `index.html` did not change, there is nothing to commit.
 
-### Markdown card opens the raw file
+### Markdown or text card opens the raw file
 
 - The file may be external (GitHub). External Markdown links stay on their host.
-- Confirm the card is local and ends in `.md` or `.markdown`.
+- Confirm the card is local and ends in `.md`, `.markdown`, or `.txt`.
 - Confirm `Assets/markdown.html` exists at that path.
 
-### Markdown reader shows “Could not open”
+### Document reader shows “Could not open”
 
 - The `?file=` path is wrong or the file was deleted.
 - The file is outside the deployed site.
@@ -453,7 +455,7 @@ The visible routine is the table in `index.html`, not the files in `Routine/`. U
 
 ## Documentation
 
-- [`DESIGN.md`](DESIGN.md) — colour, typography, layout, components, motion, accessibility, and the Markdown reader design.
+- [`DESIGN.md`](DESIGN.md) — colour, typography, layout, components, motion, accessibility, and the document reader design.
 - [`old.html`](old.html) — legacy version kept for reference.
 - [`404.html`](404.html) — not-found page.
 

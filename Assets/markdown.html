@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>Markdown Reader | NDUB CSE-20 Academic Notes</title>
+    <title>Document Reader | NDUB CSE-20 Academic Notes</title>
     <meta
       name="description"
-      content="Read the Markdown notes and guides from the NDUB CSE-20 Academic Notes library."
+      content="Read Markdown notes, guides, and text files from the NDUB CSE-20 Academic Notes library."
     />
     <link rel="icon" href="../Lab Reports/1. Cover/logo.png" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -380,6 +380,25 @@
         white-space: pre;
       }
 
+      .doc--text {
+        padding: 26px;
+      }
+
+      .doc .text-file {
+        margin: 0;
+        padding: 26px 28px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(12, 12, 24, 0.42);
+        color: #dcdce8;
+        font-family: var(--mono);
+        font-size: 0.88rem;
+        line-height: 1.72;
+        tab-size: 4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
       .doc table {
         width: 100%;
         margin: 1.3em 0;
@@ -489,6 +508,15 @@
           border-radius: 12px;
         }
 
+        .doc--text {
+          padding: 14px;
+        }
+
+        .doc .text-file {
+          padding: 18px 16px;
+          font-size: 0.82rem;
+        }
+
         .doc h1 {
           font-size: 1.6rem;
         }
@@ -524,7 +552,7 @@
           />
           <span class="brand__text">
             <span class="brand__title">NDUB CSE-20 Academic Notes</span>
-            <span class="brand__sub">Markdown Reader</span>
+            <span class="brand__sub">Document Reader</span>
           </span>
         </a>
         <a class="back-link" href="../">Back to notes</a>
@@ -548,7 +576,7 @@
       </p>
 
       <div class="status" id="status" role="status" aria-live="polite">
-        <strong>Loading Markdown…</strong>
+        <strong>Loading document…</strong>
         <span>Fetching the file from the notes library.</span>
       </div>
 
@@ -575,13 +603,14 @@
         const pathLabel = document.getElementById("doc-path");
         const rawLink = document.getElementById("doc-raw");
         const copyButton = document.getElementById("copy-markdown");
-        let markdownText = "";
+        let sourceText = "";
+        let copyLabel = "Copy Markdown";
 
         function showError(message, fileParam) {
           status.className = "status status--error";
           status.replaceChildren();
           const title = document.createElement("strong");
-          title.textContent = "Could not open this Markdown file";
+          title.textContent = "Could not open this file";
           const detail = document.createElement("span");
           detail.textContent = message;
           status.append(title, detail);
@@ -639,9 +668,9 @@
         }
 
         copyButton.addEventListener("click", async () => {
-          if (!markdownText) return;
+          if (!sourceText) return;
           try {
-            await copyWithFallback(markdownText);
+            await copyWithFallback(sourceText);
             copyButton.textContent = "Copied";
             copyButton.classList.add("is-copied");
           } catch (error) {
@@ -649,7 +678,7 @@
           }
 
           window.setTimeout(() => {
-            copyButton.textContent = "Copy Markdown";
+            copyButton.textContent = copyLabel;
             copyButton.classList.remove("is-copied");
           }, 1800);
         });
@@ -713,19 +742,12 @@
         }
 
         async function run() {
-          if (!window.marked || !window.DOMPurify || !window.hljs) {
-            showError(
-              "The markdown renderer could not be loaded. Check your connection and reload.",
-            );
-            return;
-          }
-
           const fileParam = new URLSearchParams(window.location.search).get(
             "file",
           );
           if (!fileParam) {
             showError(
-              "No file was provided. Open a Markdown note from the notes library.",
+              "No file was provided. Open a note from the notes library.",
             );
             return;
           }
@@ -747,7 +769,7 @@
           }
 
           const fileName = decodeURIComponent(
-            fileUrl.pathname.split("/").pop() || "Markdown file",
+            fileUrl.pathname.split("/").pop() || "Document",
           );
           document.title = `${fileName} | NDUB CSE-20 Academic Notes`;
           rawLink.href = fileUrl.href;
@@ -770,29 +792,47 @@
             return;
           }
 
-          const rawMarkdown = await response.text();
-          markdownText = rawMarkdown.replace(
-            /^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/,
-            "",
-          );
-          const rendered = window.marked.parse(markdownText, {
-            gfm: true,
-            breaks: false,
-            headerIds: false,
-            mangle: false,
-          });
-          const clean = window.DOMPurify.sanitize(rendered, {
-            USE_PROFILES: { html: true },
-            ADD_ATTR: ["target"],
-          });
+          const rawText = (await response.text()).replace(/^\uFEFF/, "");
+          const isPlainText = /\.txt$/i.test(fileUrl.pathname);
+          sourceText = isPlainText
+            ? rawText
+            : rawText.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
 
-          doc.innerHTML = clean;
-          resolveContentUrls(doc, fileUrl);
-          addHeadingLinks(doc);
-          doc.querySelectorAll("pre code").forEach((block) => {
-            window.hljs.highlightElement(block);
-          });
+          if (isPlainText) {
+            const pre = document.createElement("pre");
+            pre.className = "text-file";
+            pre.textContent = sourceText;
+            doc.classList.add("doc--text");
+            doc.replaceChildren(pre);
+            copyLabel = "Copy Text";
+          } else {
+            if (!window.marked || !window.DOMPurify || !window.hljs) {
+              showError(
+                "The markdown renderer could not be loaded. Check your connection and reload.",
+              );
+              return;
+            }
 
+            const rendered = window.marked.parse(sourceText, {
+              gfm: true,
+              breaks: false,
+              headerIds: false,
+              mangle: false,
+            });
+            const clean = window.DOMPurify.sanitize(rendered, {
+              USE_PROFILES: { html: true },
+              ADD_ATTR: ["target"],
+            });
+
+            doc.innerHTML = clean;
+            resolveContentUrls(doc, fileUrl);
+            addHeadingLinks(doc);
+            doc.querySelectorAll("pre code").forEach((block) => {
+              window.hljs.highlightElement(block);
+            });
+          }
+
+          copyButton.textContent = copyLabel;
           copyButton.hidden = false;
           status.hidden = true;
           doc.hidden = false;
