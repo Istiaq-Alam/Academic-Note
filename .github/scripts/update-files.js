@@ -809,9 +809,9 @@ function renderDetails(folder, indent, isNew) {
   return lines.join("\n");
 }
 
-// A file badge already sitting right after a file link in the page markup.
-const FILE_BADGE_PATTERN =
-  /<\/a\s*>\s*<span\b[^>]*\bclass="[^"]*\bnew-badge\b[^"]*"[^>]*>[\s\S]*?<\/span\s*>/gi;
+// Any badge already written into the page markup.
+const BADGE_PATTERN =
+  /\s*<span\b[^>]*\bclass="[^"]*\bnew-badge\b[^"]*"[^>]*>[\s\S]*?<\/span\s*>/gi;
 
 /** Ranges of every <ol> element in the document. */
 function listRanges(html) {
@@ -836,15 +836,16 @@ function listRanges(html) {
 
 /**
  * Stamp every linked file whose first commit is inside the badge window, even
- * when its link was written by hand, and drop badges that have expired. Folder
- * summary badges are left untouched.
+ * when its link was written by hand, and drop badges that have expired. A
+ * folder summary keeps a badge while any of its own files is still new.
  */
 function refreshFileBadges(html) {
-  const cleaned = html.replace(FILE_BADGE_PATTERN, "</a>");
+  const cleaned = html.replace(BADGE_PATTERN, "");
   const lists = listRanges(cleaned);
   if (lists.length === 0) return cleaned;
 
-  const details = collectDetails(cleaned).map((node) => ({
+  const details = collectDetails(cleaned);
+  const detailsRanges = details.map((node) => ({
     start: node.start,
     end: node.closeEnd,
   }));
@@ -852,6 +853,7 @@ function refreshFileBadges(html) {
   const anchorPattern =
     /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>[\s\S]*?<\/a\s*>/gi;
   const insertions = [];
+  const recentAnchors = [];
   let anchorMatch;
 
   while ((anchorMatch = anchorPattern.exec(cleaned)) !== null) {
@@ -859,7 +861,7 @@ function refreshFileBadges(html) {
     const inList = lists.some(
       (range) => index >= range.start && index < range.end,
     );
-    const inDetails = details.some(
+    const inDetails = detailsRanges.some(
       (range) => index >= range.start && index < range.end,
     );
     if (!inList || !inDetails) continue;
@@ -870,6 +872,27 @@ function refreshFileBadges(html) {
     if (!rel || !isRecentFile(rel)) continue;
 
     insertions.push(anchorPattern.lastIndex);
+    recentAnchors.push({ start: index, end: anchorPattern.lastIndex });
+  }
+
+  for (const node of details) {
+    const childRanges = node.children.map((child) => ({
+      start: child.start,
+      end: child.closeEnd,
+    }));
+    const ownsRecentFile = recentAnchors.some(
+      (anchor) =>
+        anchor.start >= node.openEnd &&
+        anchor.end <= node.end &&
+        !childRanges.some(
+          (range) => anchor.start >= range.start && anchor.end <= range.end,
+        ),
+    );
+    if (!ownsRecentFile) continue;
+
+    const summaryClose = cleaned.indexOf("</summary", node.openEnd);
+    if (summaryClose === -1 || summaryClose > node.end) continue;
+    insertions.push(summaryClose);
   }
 
   let result = cleaned;

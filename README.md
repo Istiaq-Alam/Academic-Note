@@ -200,6 +200,14 @@ Drop the file into the right folder and push to `main`. File-Indexer will:
 - or create a new folder tile if the directory is new,
 - commit the updated `index.html` automatically.
 
+### New badges
+
+Every file whose first commit is less than `NEW_BADGE_DAYS` (3) old keeps a yellow
+`New` badge, whether its link was generated or written by hand. The badge shows
+in the file list, on the folder tile in the grid, and in the top-right corner of
+the file card. Badges are recomputed on every File-Indexer run, so the daily
+scheduled run removes them once the window passes.
+
 You can also run the scanner locally:
 
 ```bash
@@ -234,6 +242,9 @@ File-Indexer: update study file index [skip ci]
 - `Assignment/**`
 - `Internship/**`
 - `.github/scripts/update-files.js`
+
+A daily `schedule` run (00:00 UTC) expires old `New` badges even when no files
+are pushed.
 
 It uses Node 20 and `permissions: contents: write`. The scanner itself has no npm dependencies; the workflow runs Prettier after the scan so the generated markup stays consistently formatted. If another commit lands during a run, File-Indexer re-syncs to the latest `main`, regenerates, and retries the push up to three times.
 

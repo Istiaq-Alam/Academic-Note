@@ -668,6 +668,7 @@
       }
 
       .folder-tile {
+        position: relative;
         appearance: none;
         border: 1px solid transparent;
         border-radius: 12px;
@@ -778,6 +779,26 @@
         font-weight: 500;
         line-height: 1.4;
         letter-spacing: 0.2px;
+      }
+
+      /* New content marker in the grid: folder tile and file card top right. */
+      .folder-tile__new,
+      .file-card__new {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 1;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #11121a;
+        font-family: var(--font-ui);
+        font-size: 0.55rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1.5;
+        text-transform: uppercase;
+        pointer-events: none;
       }
 
       /* ─── FILE MANAGER: FOLDER DIALOG ─── */
@@ -1011,6 +1032,7 @@
       .file-card {
         --file-color: #52677a;
         --file-tint: #eef4f9;
+        position: relative;
         display: flex;
         flex-direction: column;
         min-width: 0;
@@ -1507,6 +1529,12 @@
 
       .text-preview__badge i {
         display: block;
+      }
+
+      /* Keep the markdown type icon clear of the New badge. */
+      .file-card.is-new .text-preview__badge {
+        right: auto;
+        left: 6px;
       }
 
       .file-card[data-type="markdown"] .text-preview__code {
@@ -2224,7 +2252,12 @@
                 </ol>
               </details>
               <details>
-                <summary>CSE4218 : VLSI Design Lab</summary>
+                <summary>
+                  CSE4218 : VLSI Design Lab
+                  <span class="new-badge" title="Added in the last 3 days"
+                    >New</span
+                  >
+                </summary>
                 <ol>
                   <li>
                     <a
@@ -3298,7 +3331,12 @@
           </details>
           <!-- AUTO-FILES-END -->
           <details>
-            <summary>VLSI Lab</summary>
+            <summary>
+              VLSI Lab
+              <span class="new-badge" title="Added in the last 3 days"
+                >New</span
+              >
+            </summary>
             <ol>
               <li>
                 <a
@@ -4246,7 +4284,12 @@
                 </ol>
               </details>
               <details>
-                <summary>Digital System & Electronics</summary>
+                <summary>
+                  Digital System & Electronics
+                  <span class="new-badge" title="Added in the last 3 days"
+                    >New</span
+                  >
+                </summary>
                 <ol>
                   <li>
                     <a
@@ -7528,6 +7571,11 @@
           return parts.slice(-3).join(" / ") || siteLabel(host);
         }
 
+        function linkIsNew(anchor) {
+          const badge = anchor.nextElementSibling;
+          return Boolean(badge && badge.classList.contains("new-badge"));
+        }
+
         function fileMeta(anchor) {
           const rawHref = anchor.getAttribute("href");
           if (!rawHref || rawHref === "#") return null;
@@ -7611,6 +7659,7 @@
             typeKey: fileTypeKey(ext, videoId),
             host,
             isExternal: !sameOrigin,
+            isNew: linkIsNew(anchor),
             preview,
             previewUrl,
             videoId,
@@ -7644,10 +7693,21 @@
               if (files.length === 0) return;
 
               const summary = details.querySelector(":scope > summary");
-              const parsed = parseFolderName(
-                summary ? summary.textContent : "",
-              );
-              folders.push({ ...parsed, files, context });
+              let summaryText = summary ? summary.textContent : "";
+              if (summary) {
+                const clone = summary.cloneNode(true);
+                clone
+                  .querySelectorAll(".new-badge")
+                  .forEach((badge) => badge.remove());
+                summaryText = clone.textContent;
+              }
+              const parsed = parseFolderName(summaryText);
+              folders.push({
+                ...parsed,
+                files,
+                context,
+                isNew: files.some((file) => file.isNew),
+              });
             });
 
             if (folders.length === 0) return;
@@ -7683,6 +7743,14 @@
                 : plural(folder.files.length, "file");
 
               button.append(name, meta);
+
+              if (folder.isNew) {
+                const flag = document.createElement("span");
+                flag.className = "folder-tile__new";
+                flag.textContent = "New";
+                flag.title = "Has files added in the last 3 days";
+                button.append(flag);
+              }
               button.addEventListener("click", () =>
                 openFolder(folder, button),
               );
@@ -7788,6 +7856,15 @@
             "aria-label",
             `${file.label} (${file.typeLabel}), opens in a new tab`,
           );
+
+          if (file.isNew) {
+            card.classList.add("is-new");
+            const flag = document.createElement("span");
+            flag.className = "file-card__new";
+            flag.textContent = "New";
+            flag.title = "Added in the last 3 days";
+            card.append(flag);
+          }
 
           const thumb = document.createElement("div");
           card.dataset.type = file.typeKey;

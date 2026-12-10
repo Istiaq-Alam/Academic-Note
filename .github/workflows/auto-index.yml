@@ -13,6 +13,9 @@ on:
       - "Internship/**"
       - "Presentation/**"
       - ".github/scripts/update-files.js"
+  schedule:
+    # Expire "New" badges after their window even when nothing is pushed.
+    - cron: "0 0 * * *"
 
 permissions:
   contents: write
