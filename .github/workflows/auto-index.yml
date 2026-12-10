@@ -33,10 +33,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Update file index
-        run: node .github/scripts/update-files.js
-
-      - name: Commit updated index
+      - name: Update and commit index
         run: |
           git config user.name "File-Indexer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,6 +45,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             node .github/scripts/update-files.js
+            npx --yes prettier@3.10.2 --write index.html
             git add index.html
 
             if git diff --cached --quiet; then
