@@ -228,7 +228,9 @@ Focus uses a visible yellow outline. There is no colour-only state.
 A separate reading surface that inherits the same palette.
 
 - Top bar: logo, site name, “Markdown Reader” subtitle, “Back to notes”.
-- Document meta: decoded file path and “Open raw file”.
+- Document meta: decoded file path, “Open raw file”, and a “Copy Markdown” button.
+- Copy button copies the raw Markdown source. It switches to a green “Copied” state for 1.8 seconds; a denied clipboard permission shows “Copy failed” instead.
+- A leading YAML front-matter block (`--- … ---`) is stripped before rendering.
 - Reading card: `max-width: 1020px` shell, `#23233a` document surface, `44px 52px` padding.
 - Body uses Times New Roman for reading; headings use the UI font.
 - `h1` is yellow with a divider; `h2` is white with a divider; `h3` is white.
@@ -239,6 +241,7 @@ A separate reading surface that inherits the same palette.
 - Images are centered, fluid, and rounded.
 - Loading and error states use a dashed blue or red panel with plain-language text.
 - Mobile breakpoint at `720px`: reduced padding, smaller `h1`, horizontally scrollable tables.
+- The copy button stays in the meta row and wraps below the file path on narrow screens.
 
 ---
 

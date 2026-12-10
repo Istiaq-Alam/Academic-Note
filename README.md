@@ -231,7 +231,7 @@ File-Indexer: update study file index [skip ci]
 - `Presentation/**`
 - `.github/scripts/update-files.js`
 
-It uses Node 20 and `permissions: contents: write`.
+It uses Node 20 and `permissions: contents: write`. The scanner itself has no npm dependencies; the workflow runs Prettier after the scan so the generated markup stays consistently formatted. If another commit lands during a run, File-Indexer re-syncs to the latest `main`, regenerates, and retries the push up to three times.
 
 ### Preserving manual content
 
@@ -263,10 +263,11 @@ The `file` value is a site-relative path. The page:
 3. renders it with `marked`,
 4. sanitises the HTML with `DOMPurify`,
 5. highlights code blocks with `highlight.js`,
-6. rewrites relative links and images against the Markdown file’s directory,
-7. routes links to other local `.md` files back through the reader.
+6. strips leading YAML front matter,
+7. rewrites relative links and images against the Markdown file’s directory,
+8. routes links to other local `.md` files back through the reader.
 
-The reader uses the same dark palette, typography, and card language as the main site. It includes loading and error states, a raw-file link, and a back link.
+The reader uses the same dark palette, typography, and card language as the main site. It includes loading and error states, a raw-file link, a back link, and a **Copy Markdown** button that copies the original source. A leading YAML front-matter block is stripped before rendering so skill files and documentation start at their first real heading.
 
 ### Why not Folder Lens directly?
 
