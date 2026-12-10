@@ -94,8 +94,10 @@ This means new entries only need to be added to the `<details>` lists. They auto
 | `Assets/markdown.html`             | Document reading page. Loads `?file=<path>` and renders Markdown or plain text.                                            |
 | `.github/scripts/update-files.js`  | Zero-dependency indexer. Scans note folders, adds missing files, removes stale links.                                      |
 | `.github/workflows/auto-index.yml` | GitHub Actions workflow named **File-Indexer**.                                                                            |
-| `CSE Class Notes/`                 | Course notes, slides, assignments, and lab material.                                                                       |
+| `CSE Class Notes/`                 | Course notes and slides for every semester.                                                                                |
 | `Lab Reports/`                     | Lab reports, cover pages, templates, and lab task material.                                                                |
+| `Assignment/`                      | Assignment PDFs collected from every course, shown in Assignment & Notes.                                                  |
+| `Internship/`                      | Internship report template and its parameters, shown in Assignment & Notes.                                                |
 | `Books/`                           | Subject books and reference PDFs.                                                                                          |
 | `Resource/`                        | Cheat sheets, notebooks, research papers, thesis material.                                                                 |
 | `Presentation/`                    | Presentation decks and project material.                                                                                   |
@@ -110,16 +112,16 @@ This means new entries only need to be added to the `<details>` lists. They auto
 
 ## How notes are organised
 
-| Page section       | Source folders                                                    |
-| ------------------ | ----------------------------------------------------------------- |
-| Class Lectures     | every `CSE Class Notes/` subfolder the Archive does not list      |
-| Lab Reports        | immediate subfolders of `Lab Reports/`                            |
-| Assignment & Notes | hand-written entries (assignment images, hand notes)              |
-| Resource           | immediate subfolders of `Resource/`                               |
-| Books              | immediate subfolders of `Books/`, plus top-level books            |
-| Archive            | the `CSE Class Notes/` subfolders it already lists, plus `Presentation/` |
+| Page section       | Source folders                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| Class Lectures     | only the current-semester folders listed in `CLASS_LECTURE_FOLDERS` (`CSE4203`–`CSE4218`)         |
+| Lab Reports        | immediate subfolders of `Lab Reports/`                                                          |
+| Assessment & Notes | `Assignment/` and `Internship/` (one tile each), plus the hand-written Hand notes Drawer         |
+| Resource           | immediate subfolders of `Resource/`, plus loose files in its root                               |
+| Books              | immediate subfolders of `Books/`, top-level books, and `CSE Class Notes/Competitive Programming/` |
+| Archive            | every other `CSE Class Notes/` subfolder, plus `Presentation/`                                   |
 
-Folder mapping lives in the `buildSections()` function in `.github/scripts/update-files.js`. A folder you create in `CSE Class Notes/` appears in Class Lectures on the next File-Indexer run; folders created under `Lab Reports/`, `Resource/`, or `Books/` appear in their own sections. Archive keeps only the folders it already documents, so old courses are never duplicated into Class Lectures.
+Folder mapping lives in the `buildSections()` function in `.github/scripts/update-files.js`. A new folder in `CSE Class Notes/` appears in Archive on the next File-Indexer run; promote it to Class Lectures by adding it to `CLASS_LECTURE_FOLDERS`. Folders under `Lab Reports/`, `Resource/`, `Books/`, `Assignment/` and `Internship/` appear in their own sections. Every folder tile group is sorted alphabetically on each run, and writing `CODE : Name` into a `<summary>` sets a course code for that tile.
 
 `Routine/` is intentionally not indexed as folder tiles because the routine is a dedicated table, not a file list. `Presentation/template/` is excluded as a working template folder.
 
@@ -174,9 +176,9 @@ When the file manager creates a card for a local `.md`, `.markdown`, or `.txt` f
 
 ### Supported extensions
 
-`.pdf`, `.html`, `.doc`, `.docx`, `.ppt`, `.pptx`, `.txt`, `.md`
+`.pdf`, `.html`, `.doc`, `.docx`, `.ppt`, `.pptx`, `.txt`, `.md`, `.zip`
 
-Other formats (images, `.tex`, `.zip`, `.pkt`, etc.) are left alone. They can still be linked by hand.
+`.zip` links get a `download` attribute so clicking saves the file instead of opening a tab. Other formats (images, `.tex`, `.pkt`, etc.) are left alone. They can still be linked by hand.
 
 ### Markers
 
@@ -229,6 +231,8 @@ File-Indexer: update study file index [skip ci]
 - `Books/**`
 - `Resource/**`
 - `Presentation/**`
+- `Assignment/**`
+- `Internship/**`
 - `.github/scripts/update-files.js`
 
 It uses Node 20 and `permissions: contents: write`. The scanner itself has no npm dependencies; the workflow runs Prettier after the scan so the generated markup stays consistently formatted. If another commit lands during a run, File-Indexer re-syncs to the latest `main`, regenerates, and retries the push up to three times.
@@ -239,7 +243,7 @@ The scanner is additive for existing folders:
 
 - hand-written labels are kept,
 - external links are kept,
-- curated ordering inside a list is kept,
+- folder tiles are re-sorted alphabetically, though file order inside a list is kept,
 - files already linked by hand are not duplicated.
 
 Only local links whose target no longer exists are removed.
@@ -340,7 +344,11 @@ Note: PDF previews require the PDF.js CDN. Markdown previews require the jsDeliv
 
 ### New subject folder
 
-Create it under `CSE Class Notes/`. It will appear in Archive automatically unless it is added to `CURRENT_COURSE_DIRS` for the Class Lectures section. To give it a course code and a curated title, add a hand-written `<details>` block in the desired section; the scanner will match it by directory and append new files there.
+Create it under `CSE Class Notes/`. It appears in Archive automatically on the next run. To show it in Class Lectures instead, add its path to `CLASS_LECTURE_FOLDERS`. Add an entry to `COURSE_CODES` so the generated tile is labelled `CODE : Name`, or write your own `<details>` block (the scanner matches it by directory and appends new files there).
+
+### New assignment or internship file
+
+Drop it in `Assignment/` or `Internship/`. Both folders are indexed as single tiles in Assessment & Notes, so no other change is needed.
 
 ### New lab folder
 
@@ -381,16 +389,18 @@ The `Presentation/`, `Routine/`, and `Books/` files are served directly; no uplo
 
 All scanner configuration is at the top of `.github/scripts/update-files.js`.
 
-| Constant               | Purpose                                                            |
-| ---------------------- | ------------------------------------------------------------------ |
-| `SUPPORTED_EXTENSIONS` | File types included in automatic indexing.                         |
-| `IGNORED_NAMES`        | Directories and files skipped during scans.                        |
-| `CURRENT_COURSE_DIRS`  | Course folders shown in Class Lectures instead of Archive.         |
-| `SECTIONS`             | Section ID to source-folder mapping.                               |
-| `ROOT_FOLDER_TITLES`   | Titles for files sitting directly in a scan root.                  |
-| `FOLDER_ALIASES`       | Directory names that differ from their hand-written summary title. |
+| Constant                | Purpose                                                                 |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `SUPPORTED_EXTENSIONS`  | File types included in automatic indexing.                              |
+| `IGNORED_NAMES`         | Directories and files skipped during scans.                             |
+| `CLASS_LECTURE_FOLDERS` | Course folders shown in Class Lectures; every other course goes to Archive. |
+| `CERT_EXTRAS`           | Folders indexed in Books instead of their course section (Competitive Programming). |
+| `COURSE_CODES`          | Course code per folder name, used for `CODE : Name` tile titles.        |
+| `NEW_BADGE_DAYS`        | How long a newly added folder or file keeps its `New` badge (3 days).    |
+| `ROOT_FOLDER_TITLES`    | Titles for files sitting directly in a scan root.                       |
+| `FOLDER_ALIASES`        | Directory names that differ from their hand-written summary title.      |
 
-If you add a new section, give it an `id` that matches a `<section id="...">` in `index.html` and specify its roots. The scanner will add a marker block at the end of that section.
+The section-to-folder mapping itself lives in `buildSections()`. If you add a section, give it an `id` that matches a `<section id="...">` in `index.html` and specify its roots. The scanner adds marker blocks inside that section.
 
 ---
 
