@@ -6239,10 +6239,24 @@
           return preview;
         }
 
+        const MARKDOWN_VIEWER = "markdown.html";
+
+        function markdownViewerHref(file) {
+          if (file.isExternal) return "";
+          if (file.ext !== "md" && file.ext !== "markdown") return "";
+          try {
+            const url = new URL(file.href, window.location.href);
+            if (url.origin !== window.location.origin) return "";
+            return `${MARKDOWN_VIEWER}?file=${encodeURIComponent(url.pathname)}`;
+          } catch (error) {
+            return "";
+          }
+        }
+
         function createFileCard(file) {
           const card = document.createElement("a");
           card.className = "file-card";
-          card.href = file.href;
+          card.href = markdownViewerHref(file) || file.href;
           card.target = "_blank";
           card.rel = "noopener noreferrer";
           card.setAttribute(
