@@ -96,8 +96,8 @@ This means new entries only need to be added to the `<details>` lists. They auto
 | `.github/workflows/auto-index.yml` | GitHub Actions workflow named **File-Indexer**.                                                                            |
 | `CSE Class Notes/`                 | Course notes and slides for every semester.                                                                                |
 | `Lab Reports/`                     | Lab reports, cover pages, templates, and lab task material.                                                                |
-| `Assignment/`                      | Assignment PDFs collected from every course, shown in Assignment & Notes.                                                  |
-| `Internship/`                      | Internship report template and its parameters, shown in Assignment & Notes.                                                |
+| `Assignment/`                      | Assignment PDFs collected from every course, shown in Assessment & Notes.                                                  |
+| `Internship/`                      | Internship report template and its parameters, shown in Assessment & Notes.                                                |
 | `Books/`                           | Subject books and reference PDFs.                                                                                          |
 | `Resource/`                        | Cheat sheets, notebooks, research papers, thesis material.                                                                 |
 | `Presentation/`                    | Presentation decks and project material.                                                                                   |
