@@ -22,8 +22,8 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const INDEX_FILE = path.join(ROOT, "index.html");
 const START = "<!-- AUTO-FILES-START -->";
 const END = "<!-- AUTO-FILES-END -->";
-// Folders first committed within this many days keep the "New" badge.
-const NEW_BADGE_DAYS = 7;
+// Files first committed within this many days keep the "New" badge.
+const NEW_BADGE_DAYS = 3;
 const NEW_BADGE = ` <span class="new-badge" title="Added in the last ${NEW_BADGE_DAYS} days">New</span>`;
 
 const SUPPORTED_EXTENSIONS = new Set([
@@ -330,36 +330,50 @@ function collectSectionFolders(section) {
 }
 
 /**
- * Commit time of the first commit that added files below `rel`, in
- * milliseconds, or null when git cannot answer (for example a shallow clone).
+ * Paths whose first commit is inside the badge window. One git call keeps the
+ * scan fast; a shallow clone simply yields no dates, so nothing is badged.
  */
-function folderAddedAt(rel) {
+function recentlyAddedFiles(days) {
+  const recent = new Set();
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
   let output;
+
   try {
     output = execFileSync(
       "git",
-      ["log", "--diff-filter=A", "--format=%ct", "--reverse", "--", rel],
+      ["log", "--diff-filter=A", "--format=@@%ct", "--name-only", "-z"],
       {
         cwd: ROOT,
         encoding: "utf8",
         stdio: ["ignore", "pipe", "ignore"],
-        maxBuffer: 16 * 1024 * 1024,
+        maxBuffer: 64 * 1024 * 1024,
       },
-    ).trim();
+    );
   } catch (error) {
-    return null;
+    return recent;
   }
 
-  const seconds = Number(output.split("\n")[0]);
-  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null;
+  let committedAt = null;
+  for (const raw of output.split("\0")) {
+    const entry = raw.replace(/^\n+/, "").trim();
+    if (!entry) continue;
+
+    if (entry.startsWith("@@")) {
+      const seconds = Number(entry.slice(2));
+      committedAt = Number.isFinite(seconds) ? seconds * 1000 : null;
+    } else if (committedAt !== null && committedAt >= cutoff) {
+      recent.add(entry);
+    }
+  }
+
+  return recent;
 }
 
-/** True while the folder is younger than the badge window. */
-function isNewlyIndexed(folder) {
-  const addedAt = folderAddedAt(folder.rel);
-  if (!addedAt) return false;
+let RECENT_FILES = new Set();
 
-  return Date.now() - addedAt <= NEW_BADGE_DAYS * 24 * 60 * 60 * 1000;
+/** True while a file, and so its folder, counts as new. */
+function isRecentFile(rel) {
+  return RECENT_FILES.has(rel);
 }
 
 /** Sort key of an existing folder tile: its visible label. */
@@ -375,6 +389,97 @@ function folderSortKey(info) {
     [...info.dirs].map((dir) => path.posix.basename(dir)).filter(Boolean),
   );
   return bases.size === 1 ? [...bases][0] : "";
+}
+
+/** True when nothing but whitespace sits between two tiles. */
+function gapIsBlank(html, start, end) {
+  return html.slice(start, end).trim() === "";
+}
+
+function tileKey(html, node) {
+  const info = describeDetails(html, node, null);
+  return info ? folderSortKey(info) : "";
+}
+
+/**
+ * Rewrite one group of sibling folder tiles in alphabetical order. Returns
+ * null when the group is already sorted or when something other than
+ * whitespace sits between the tiles, which makes reordering unsafe.
+ */
+function sortTileGroup(html, nodes) {
+  if (nodes.length < 2) return null;
+
+  const items = nodes
+    .map((node) => {
+      const bounds = siblingBounds(html, node);
+      return {
+        start: bounds.start,
+        end: bounds.end,
+        key: tileKey(html, node),
+      };
+    })
+    .sort((a, b) => a.start - b.start);
+
+  for (let index = 1; index < items.length; index += 1) {
+    if (!gapIsBlank(html, items[index - 1].end, items[index].start)) {
+      return null;
+    }
+  }
+
+  const sorted = [...items].sort(
+    (a, b) => naturalSort(a.key, b.key) || a.start - b.start,
+  );
+  if (sorted.every((item, index) => item === items[index])) return null;
+
+  const regionStart = items[0].start;
+  const regionEnd = items[items.length - 1].end;
+  const blocks = sorted.map((item) => html.slice(item.start, item.end));
+
+  return {
+    html:
+      html.slice(0, regionStart) + blocks.join("\n") + html.slice(regionEnd),
+  };
+}
+
+/** Sort every folder group, deepest groups first. */
+function sortTiles(html) {
+  for (let pass = 0; pass < 500; pass += 1) {
+    const details = collectDetails(html);
+    let result = null;
+
+    for (const node of details) {
+      result = sortTileGroup(html, node.children);
+      if (result) break;
+    }
+
+    if (!result) {
+      for (const section of buildSections()) {
+        const range = sectionRange(html, section.id);
+        if (!range) continue;
+
+        const inSection = details.filter(
+          (node) => node.start >= range.start && node.closeEnd <= range.end,
+        );
+        const topLevel = inSection.filter(
+          (node) =>
+            !inSection.some(
+              (other) =>
+                other !== node &&
+                other.start < node.start &&
+                other.closeEnd >= node.closeEnd,
+            ),
+        );
+
+        result = sortTileGroup(html, topLevel);
+        if (result) break;
+      }
+    }
+
+    if (!result) return html;
+    html = result.html;
+  }
+
+  return html;
 }
 
 /** Start of the last <li> element opened before `limit`, or -1. */
@@ -682,9 +787,10 @@ function renderFileLink(file, indent) {
     path.extname(file.name).toLowerCase() === ".zip"
       ? 'download=""'
       : 'target="_blank"';
+  const badge = isRecentFile(file.rel) ? NEW_BADGE : "";
   return `${indent}<li><a href="${escapeHtml(file.href)}" ${attributes}>${escapeHtml(
     file.name,
-  )}</a></li>`;
+  )}</a>${badge}</li>`;
 }
 
 function renderDetails(folder, indent, isNew) {
@@ -721,7 +827,8 @@ function run() {
   html = html.replace(markerPattern, "");
 
   const stale = removeStaleLinks(html);
-  html = stale.html;
+  html = sortTiles(stale.html);
+  RECENT_FILES = recentlyAddedFiles(NEW_BADGE_DAYS);
 
   const allDetails = collectDetails(html);
   const sections = buildSections();
@@ -807,7 +914,7 @@ function run() {
         newFolders.push({
           ...folder,
           files: missing,
-          isNew: isNewlyIndexed(folder),
+          isNew: folder.files.some((file) => isRecentFile(file.rel)),
         });
         addedFiles += missing.length;
         for (const file of missing) sectionLinked.add(file.rel);
