@@ -610,8 +610,8 @@
         background-color: var(--accent);
       }
 
-      /* Marks a folder the indexer picked up for the first time. */
-      details summary .new-badge {
+      /* Marks folders and files added in the last few days. */
+      details .new-badge {
         padding: 2px 8px;
         border-radius: 999px;
         background: var(--accent);
@@ -621,6 +621,25 @@
         letter-spacing: 0.08em;
         line-height: 1.5;
         text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      /* Collapsed folder: the badge sits at the top right of the tile. */
+      details > summary .new-badge {
+        margin-left: auto;
+      }
+
+      /* Opened folder: the badge follows the folder name instead. */
+      details[open] > summary .new-badge {
+        margin-left: 0;
+      }
+
+      /* Files inside an opened folder use a smaller badge. */
+      details ol .new-badge,
+      details ul .new-badge {
+        margin-left: 6px;
+        padding: 1px 6px;
+        font-size: 0.55rem;
       }
 
       /* nested details */
@@ -2265,97 +2284,6 @@
         <section id="lab-reports" class="info-card">
           <h2>🔬 Lab Reports</h2>
           <p>All lab reports from my Spring'26 Server.</p>
-          <details>
-            <summary>Blank Cover Pages</summary>
-            <ol>
-              <li>
-                <a
-                  href="https://github.com/Istiaq-Alam/Academic-Note/raw/refs/heads/main/Lab%20Reports/1.%20Cover/LaTeX-Cover-Page.zip"
-                  target="_blank"
-                  >LaTeX Cover Page.tex</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://github.com/Istiaq-Alam/Academic-Note/raw/refs/heads/main/Lab%20Reports/1.%20Cover/Assignment%20Cover%20pages.docx"
-                  target="_blank"
-                  >Assignment Cover Page.docx</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://github.com/Istiaq-Alam/Academic-Note/raw/refs/heads/main/Lab%20Reports/1.%20Cover/Assignment%20Cover%20pages.pdf"
-                  target="_blank"
-                  >Assignment Cover Page.pdf</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://github.com/Istiaq-Alam/Academic-Note/raw/refs/heads/main/Lab%20Reports/1.%20Cover/Lab%20Report%20Cover%20Page.docx"
-                  target="_blank"
-                  >Lab Report Cover Page.docx</a
-                >
-              </li>
-              <li>
-                <a
-                  href="https://github.com/Istiaq-Alam/Academic-Note/raw/refs/heads/main/Lab%20Reports/1.%20Cover/Lab%20Report%20Cover%20Page.pdf"
-                  target="_blank"
-                  >Lab Report Cover Page.pdf</a
-                >
-              </li>
-              <!-- AUTO-FILES-START -->
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/Assignment%20Cover%20pages.docx"
-                  target="_blank"
-                  >Assignment Cover pages.docx</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/Assignment%20Cover%20pages.pdf"
-                  target="_blank"
-                  >Assignment Cover pages.pdf</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/Lab%20Report%20Cover%20Page.docx"
-                  target="_blank"
-                  >Lab Report Cover Page.docx</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/Lab%20Report%20Cover%20Page.pdf"
-                  target="_blank"
-                  >Lab Report Cover Page.pdf</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/LaTeX-Cover-Page.zip"
-                  download=""
-                  >LaTeX-Cover-Page.zip</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/userCommand.txt"
-                  target="_blank"
-                  >userCommand.txt</a
-                >
-              </li>
-              <li>
-                <a
-                  href="Lab%20Reports/1.%20Cover/VLSI_Design_Lab_Report-Template.zip"
-                  download=""
-                  >VLSI_Design_Lab_Report-Template.zip</a
-                >
-              </li>
-              <!-- AUTO-FILES-END -->
-            </ol>
-          </details>
           <!-- AUTO-FILES-START -->
           <details>
             <summary>Compiler Lab</summary>
