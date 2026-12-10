@@ -9,6 +9,8 @@ on:
       - "Lab Reports/**"
       - "Books/**"
       - "Resource/**"
+      - "Assignment/**"
+      - "Internship/**"
       - "Presentation/**"
       - ".github/scripts/update-files.js"
 
@@ -27,6 +29,9 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # Full history lets the indexer date each folder for the "New" badge.
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
