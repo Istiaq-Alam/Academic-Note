@@ -5,9 +5,16 @@ on:
   push:
     branches:
       - main
+  workflow_run:
+    # Auto-Index commits use [skip ci], so deploy again after it finishes.
+    workflows:
+      - Auto-Index
+    types:
+      - completed
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -33,6 +40,9 @@ jobs:
           # A manual run is an explicit request to switch to the Actions source.
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             deploy=true
+          elif [ "${{ github.event_name }}" = "workflow_run" ] && \
+              [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            deploy=false
           else
             build_type="$(gh api "repos/$GITHUB_REPOSITORY/pages" \
               --jq '.build_type // "legacy"' 2>/dev/null || echo "none")"
@@ -56,21 +66,25 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Verify Pages is enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "::error title=GitHub Pages is not enabled::Open Settings -> Pages -> Source -> GitHub Actions once, then run this workflow again."
+            exit 1
+          fi
+
       - name: Switch Pages to the GitHub Actions source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The fallback only runs when Pages is missing or already uses Actions.
           # If a legacy branch site exists, switch it so this workflow can publish.
-          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/pages" \
-              -f "build_type=workflow" >/dev/null
-          fi
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pages" \
+            -f "build_type=workflow" >/dev/null
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Prepare the static site
         run: |

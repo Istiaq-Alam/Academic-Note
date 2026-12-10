@@ -73,6 +73,7 @@ After editing the Markdown, run `./upload.sh` to publish it. File indexing does 
 | `upload.sh` | Runs the builder, commits, and pushes. |
 | `deploy.sh` | Pushes and enables GitHub Pages in one command. |
 | `.github/workflows/auto-index.yml` | Daily badge cleanup and index rebuild on GitHub. |
+| `.github/workflows/pages.yml` | Fallback deployment when `deploy.sh` cannot enable Pages. |
 
 You normally only need `upload.sh`.
 
@@ -106,7 +107,11 @@ After the project is on GitHub, run:
 
 It uploads the latest files, enables GitHub Pages for the current branch at the repository root, and prints the public URL. It needs the **GitHub CLI** (`gh`) installed and logged in. When this project is created inside GitHub Codespaces, the setup script runs this deployment automatically after the first push.
 
-Without `gh`, use repository **Settings → Pages → Deploy from a branch → `main` / root**.
+If `gh` cannot enable Pages, use the included **Pages Fallback** workflow: open the repository's **Actions** tab, select **Pages Fallback**, and click **Run workflow**. It switches Pages to the GitHub Actions source and deploys the committed site. Later pushes to `main` then deploy automatically through the workflow.
+
+The workflow needs Pages to exist first. If it has never been enabled, set repository **Settings → Pages → Source** to **GitHub Actions** once; the fallback can then deploy.
+
+Without `gh`, you can also use repository **Settings → Pages → Deploy from a branch → `main` / root**.
 
 ### Other static hosts
 

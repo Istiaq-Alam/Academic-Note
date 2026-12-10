@@ -410,12 +410,14 @@ if [ "$ROOT_MODE" -eq 1 ] && [ "$PUSHED" -eq 1 ]; then
       else
         warn "Could not queue the fallback automatically."
         warn "Open the Actions tab, choose the Pages Fallback workflow, and click Run workflow."
+        warn "If Pages has never been enabled, first set Settings -> Pages -> Source to 'GitHub Actions'."
       fi
     fi
   else
     PAGES_STATUS="not enabled (GitHub CLI not authenticated)"
     warn "GitHub Pages was not enabled automatically because GitHub CLI is not logged in."
     warn "Run ./deploy.sh from the repository root when ready, or start the Pages Fallback workflow in the Actions tab."
+    warn "If Pages has never been enabled, first set Settings -> Pages -> Source to 'GitHub Actions'."
   fi
 fi
 

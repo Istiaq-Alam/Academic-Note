@@ -69,6 +69,8 @@ You can build the website without installing Git or Python on your computer.
 
    This enables GitHub Pages and prints the public URL. If `gh` is not authenticated, log in first with `gh auth login`, or use repository **Settings → Pages → Deploy from a branch → `main` / root**.
 
+   If `./deploy.sh` still cannot enable Pages, open the repository's **Actions** tab, select **Pages Fallback**, and click **Run workflow**. The setup script also tries to start this workflow automatically when its first deployment fails. If Pages has never been enabled, first set repository **Settings → Pages → Source** to **GitHub Actions** once.
+
 After generation, you can edit `Routine/routine.md`, add files to the section folders, and run `./upload.sh` from the repository root.
 
 > The normal desktop setup continues below. Use it when you want to create a separate project folder on your own computer.
@@ -234,9 +236,13 @@ Run this once:
 ./deploy.sh
 ```
 
-It uploads the latest files, enables GitHub Pages for the current branch at the repository root, and prints the public URL. It needs the GitHub CLI (`gh`) logged in.
+It uploads the latest files, enables GitHub Pages for the current branch at the repository root, and prints the public URL. It needs the GitHub CLI (`gh`) logged in. In Codespaces, if `gh` has no login, the script reuses the environment's `GITHUB_TOKEN` automatically.
 
-Without `gh`, enable Pages manually: repository **Settings → Pages → Deploy from a branch → `main` / root**.
+If that cannot enable Pages, use the included **Pages Fallback** workflow: open the repository's **Actions** tab, select **Pages Fallback**, and click **Run workflow**. It switches Pages to the GitHub Actions source and deploys the committed site. After that, later pushes to `main` deploy automatically through the workflow.
+
+The workflow needs Pages to exist first. If it has never been enabled, set repository **Settings → Pages → Source** to **GitHub Actions** once; the fallback can then deploy and keep the site updated.
+
+Without `gh`, you can also enable Pages manually: repository **Settings → Pages → Deploy from a branch → `main` / root**.
 
 Netlify, Vercel and Cloudflare Pages also work — connect the repository, leave the build command empty, and publish the repository root.
 
@@ -304,7 +310,8 @@ their-project/
 │   └── markdown.html          # Markdown/text reader
 ├── tools/build_site.py        # folder scanner and index generator
 ├── .github/workflows/
-│   └── auto-index.yml         # daily badge cleanup + web-upload indexing
+│   ├── auto-index.yml         # daily badge cleanup + web-upload indexing
+│   └── pages.yml              # Pages fallback deployment
 ├── Class Notes/               # one folder per chosen section
 ├── Lab Reports/
 └── Books/

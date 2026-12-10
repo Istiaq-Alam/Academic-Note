@@ -4,6 +4,7 @@
 # Requirements:
 #   - the project has an origin remote on github.com
 #   - the GitHub CLI (gh) is installed and logged in
+#     (in Codespaces, GITHUB_TOKEN is used automatically when gh has no login)
 #
 # Run: ./deploy.sh
 # Used by create-project.sh as: ./deploy.sh --skip-upload
