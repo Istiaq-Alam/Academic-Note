@@ -799,7 +799,7 @@ function run() {
         newFolders.push({
           ...folder,
           files: missing,
-          isNew: isNewlyIndexed(folder, previousPaths),
+          isNew: isNewlyIndexed(folder),
         });
         addedFiles += missing.length;
         for (const file of missing) sectionLinked.add(file.rel);
