@@ -534,9 +534,18 @@
     <main class="reader" id="content">
       <p class="doc-meta" id="doc-meta" hidden>
         <span class="doc-meta__path" id="doc-path"></span>
-              <a class="doc-meta__raw" id="doc-raw" href="#" target="_blank" rel="noopener noreferrer">Open raw file</a>
-      <button class="copy-button" id="copy-markdown" type="button" hidden>Copy Markdown</button>
-    </p>
+        <a
+          class="doc-meta__raw"
+          id="doc-raw"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Open raw file</a
+        >
+        <button class="copy-button" id="copy-markdown" type="button" hidden>
+          Copy Markdown
+        </button>
+      </p>
 
       <div class="status" id="status" role="status" aria-live="polite">
         <strong>Loading Markdown…</strong>
@@ -762,7 +771,10 @@
           }
 
           const rawMarkdown = await response.text();
-          markdownText = rawMarkdown.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+          markdownText = rawMarkdown.replace(
+            /^\uFEFF?---\r?\n[\s\S]*?\r?\n---\r?\n?/,
+            "",
+          );
           const rendered = window.marked.parse(markdownText, {
             gfm: true,
             breaks: false,
