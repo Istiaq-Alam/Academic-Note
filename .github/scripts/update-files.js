@@ -16,11 +16,14 @@
 
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const INDEX_FILE = path.join(ROOT, "index.html");
 const START = "<!-- AUTO-FILES-START -->";
 const END = "<!-- AUTO-FILES-END -->";
+const NEW_BADGE =
+  ' <span class="new-badge" title="Added in the latest commit">New</span>';
 
 const SUPPORTED_EXTENSIONS = new Set([
   ".pdf",
@@ -31,6 +34,7 @@ const SUPPORTED_EXTENSIONS = new Set([
   ".pptx",
   ".txt",
   ".md",
+  ".zip",
 ]);
 
 const IGNORED_NAMES = new Set([
@@ -248,6 +252,93 @@ function collectSectionFolders(section) {
   }
 
   return folders.sort((a, b) => naturalSort(a.rel, b.rel));
+}
+
+/**
+ * Local paths linked by the previous commit's index.html, or null when git
+ * cannot supply it (for example outside a repository). Used to badge folders
+ * that the bot indexed for the first time in the latest commit.
+ */
+function previousIndexPaths() {
+  let previous;
+  try {
+    previous = execFileSync("git", ["show", "HEAD:index.html"], {
+      cwd: ROOT,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (error) {
+    return null;
+  }
+
+  const paths = new Set();
+  const anchorPattern =
+    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  let match;
+
+  while ((match = anchorPattern.exec(previous)) !== null) {
+    const rel = localPathFromHref(match[1] ?? match[2] ?? match[3] ?? "");
+    if (rel) paths.add(rel);
+  }
+
+  return paths;
+}
+
+/** True when no file of this folder was linked in the previous commit. */
+function isNewlyIndexed(folder, previousPaths) {
+  if (!previousPaths) return false;
+
+  const prefix = `${folder.rel}/`;
+  for (const rel of previousPaths) {
+    if (rel === folder.rel || rel.startsWith(prefix)) return false;
+  }
+
+  return true;
+}
+
+/** Sort key of an existing folder tile: its directory name when known. */
+function folderSortKey(info) {
+  const bases = new Set(
+    [...info.dirs].map((dir) => path.posix.basename(dir)).filter(Boolean),
+  );
+  if (bases.size === 1) return [...bases][0];
+
+  // Hand-written tiles often carry a course code before the folder name.
+  const stripped = info.summary
+    .replace(/^[A-Z]{2,5}\s*\d{3,4}\s*[:\-\u2013\u2014]\s*/, "")
+    .trim();
+  return stripped || info.summary;
+}
+
+/** Start of the last <li> element opened before `limit`, or -1. */
+function lastListItemStart(html, limit) {
+  const slice = html.slice(0, limit);
+  const pattern = /<li\b/gi;
+  let match;
+  let last = -1;
+  while ((match = pattern.exec(slice)) !== null) last = match.index;
+  return last;
+}
+
+/**
+ * Bounds of the tile element that owns a folder <details>, extended to its
+ * wrapping <li> when the section lists tiles inside a <ul>.
+ */
+function siblingBounds(html, node) {
+  const liOpen = lastListItemStart(html, node.start);
+  const liClose = html.lastIndexOf("</li>", node.start);
+
+  if (liOpen > liClose) {
+    const closeEnd = html.indexOf("</li>", node.closeEnd);
+    return {
+      start: liOpen,
+      end: closeEnd === -1 ? node.closeEnd : closeEnd + "</li>".length,
+      wrap: "li",
+    };
+  }
+
+  return { start: node.start, end: node.closeEnd, wrap: null };
 }
 
 /** Local CSE Class Notes folders that the Archive section already links. */
@@ -537,15 +628,22 @@ function scoreMatch(info, folder) {
 }
 
 function renderFileLink(file, indent) {
-  return `${indent}<li><a href="${escapeHtml(file.href)}" target="_blank">${escapeHtml(
+  // Archive files download straight away instead of opening a preview tab.
+  const attributes =
+    path.extname(file.name).toLowerCase() === ".zip"
+      ? 'download=""'
+      : 'target="_blank"';
+  return `${indent}<li><a href="${escapeHtml(file.href)}" ${attributes}>${escapeHtml(
     file.name,
   )}</a></li>`;
 }
 
-function renderDetails(folder, indent) {
+function renderDetails(folder, indent, isNew) {
   const lines = [];
   lines.push(`${indent}<details>`);
-  lines.push(`${indent}  <summary>${escapeHtml(folder.title)}</summary>`);
+  lines.push(
+    `${indent}  <summary>${escapeHtml(folder.title)}${isNew ? NEW_BADGE : ""}</summary>`,
+  );
   lines.push(`${indent}  <ol>`);
   for (const file of folder.files) {
     lines.push(renderFileLink(file, `${indent}    `));
@@ -578,6 +676,7 @@ function run() {
 
   const allDetails = collectDetails(html);
   const sections = buildSections(html);
+  const previousPaths = previousIndexPaths();
   const insertions = [];
   let addedFiles = 0;
   let addedFolders = 0;
@@ -598,6 +697,23 @@ function run() {
     for (const info of sectionDetails) {
       for (const rel of info.anchors) sectionLinked.add(rel);
     }
+
+    // Folder tiles the new folders are ordered against, in document order.
+    const topLevel = sectionDetails.filter(
+      (info) =>
+        !sectionDetails.some(
+          (other) =>
+            other !== info &&
+            other.node.start < info.node.start &&
+            other.node.closeEnd >= info.node.closeEnd,
+        ),
+    );
+    const siblings = topLevel
+      .map((info) => ({
+        key: folderSortKey(info),
+        ...siblingBounds(html, info.node),
+      }))
+      .sort((a, b) => a.start - b.start);
 
     const folders = collectSectionFolders(section).filter(
       (folder) => !section.folderFilter || section.folderFilter(folder),
@@ -640,25 +756,51 @@ function run() {
         );
         if (missing.length === 0) continue;
 
-        newFolders.push({ ...folder, files: missing });
+        newFolders.push({
+          ...folder,
+          files: missing,
+          isNew: isNewlyIndexed(folder, previousPaths),
+        });
         addedFiles += missing.length;
         for (const file of missing) sectionLinked.add(file.rel);
       }
     }
 
-    const sectionBlock = [
-      START,
-      ...newFolders.map((folder) => renderDetails(folder, "\t")),
-      END,
-      "",
-    ].join("\n");
+    // Place every new folder at its alphabetical position among the section's
+    // existing folder tiles instead of appending it at the end.
+    for (const folder of newFolders) {
+      const key = path.posix.basename(folder.rel);
+      const next = siblings.find((sibling) => naturalSort(key, sibling.key) < 0);
+      const anchor = next || siblings[siblings.length - 1];
+      const pos = next ? next.start : anchor ? anchor.end : range.end;
+      const wrap = anchor ? anchor.wrap : null;
 
-    insertions.push({ pos: range.end, text: sectionBlock });
+      const details = renderDetails(
+        folder,
+        wrap === "li" ? "\t\t" : "\t",
+        folder.isNew,
+      );
+      const body = wrap === "li" ? `<li>\n${details}\n</li>` : details;
+
+      insertions.push({
+        pos,
+        key,
+        text: [START, body, END, ""].join("\n"),
+      });
+    }
+
     addedFolders += newFolders.length;
   }
 
-  // Apply from the bottom up so earlier offsets stay valid.
-  insertions.sort((a, b) => b.pos - a.pos);
+  // Apply from the bottom up so earlier offsets stay valid. Insertions that
+  // share a position are applied in descending key order, which leaves the
+  // final markup sorted ascending.
+  insertions.sort((a, b) => {
+    if (b.pos !== a.pos) return b.pos - a.pos;
+    const keyA = a.key || "";
+    const keyB = b.key || "";
+    return naturalSort(keyB, keyA);
+  });
   for (const insertion of insertions) {
     html =
       html.slice(0, insertion.pos) + insertion.text + html.slice(insertion.pos);

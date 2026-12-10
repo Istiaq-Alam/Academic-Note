@@ -319,6 +319,20 @@ td:hover {
     color: #fff;
 }
 
+.info-card .new-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background-color: #ffcc00;
+    color: #1e1e2e;
+    font-size: 0.7em;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+
 .info-card a {
     color: #4b8bff;
     text-decoration: none;
