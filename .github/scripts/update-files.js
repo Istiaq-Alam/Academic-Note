@@ -809,6 +809,77 @@ function renderDetails(folder, indent, isNew) {
   return lines.join("\n");
 }
 
+// A file badge already sitting right after a file link in the page markup.
+const FILE_BADGE_PATTERN =
+  /<\/a\s*>\s*<span\b[^>]*\bclass="[^"]*\bnew-badge\b[^"]*"[^>]*>[\s\S]*?<\/span\s*>/gi;
+
+/** Ranges of every <ol> element in the document. */
+function listRanges(html) {
+  const ranges = [];
+  const stack = [];
+  const pattern = /<ol\b[^>]*>|<\/ol\s*>/gi;
+  let match;
+
+  while ((match = pattern.exec(html)) !== null) {
+    if (match[0][1] !== "/") {
+      stack.push(match.index);
+    } else {
+      const start = stack.pop();
+      if (start !== undefined) {
+        ranges.push({ start, end: pattern.lastIndex });
+      }
+    }
+  }
+
+  return ranges;
+}
+
+/**
+ * Stamp every linked file whose first commit is inside the badge window, even
+ * when its link was written by hand, and drop badges that have expired. Folder
+ * summary badges are left untouched.
+ */
+function refreshFileBadges(html) {
+  const cleaned = html.replace(FILE_BADGE_PATTERN, "</a>");
+  const lists = listRanges(cleaned);
+  if (lists.length === 0) return cleaned;
+
+  const details = collectDetails(cleaned).map((node) => ({
+    start: node.start,
+    end: node.closeEnd,
+  }));
+
+  const anchorPattern =
+    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>[\s\S]*?<\/a\s*>/gi;
+  const insertions = [];
+  let anchorMatch;
+
+  while ((anchorMatch = anchorPattern.exec(cleaned)) !== null) {
+    const index = anchorMatch.index;
+    const inList = lists.some(
+      (range) => index >= range.start && index < range.end,
+    );
+    const inDetails = details.some(
+      (range) => index >= range.start && index < range.end,
+    );
+    if (!inList || !inDetails) continue;
+
+    const rel = localPathFromHref(
+      anchorMatch[1] ?? anchorMatch[2] ?? anchorMatch[3] ?? "",
+    );
+    if (!rel || !isRecentFile(rel)) continue;
+
+    insertions.push(anchorPattern.lastIndex);
+  }
+
+  let result = cleaned;
+  for (const pos of insertions.sort((a, b) => b - a)) {
+    result = result.slice(0, pos) + NEW_BADGE + result.slice(pos);
+  }
+
+  return result;
+}
+
 function run() {
   if (!fs.existsSync(INDEX_FILE)) {
     console.error(`index.html not found at ${INDEX_FILE}`);
@@ -961,6 +1032,8 @@ function run() {
     html =
       html.slice(0, insertion.pos) + insertion.text + html.slice(insertion.pos);
   }
+
+  html = refreshFileBadges(html);
 
   fs.writeFileSync(INDEX_FILE, html, "utf8");
   console.log(
