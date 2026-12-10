@@ -802,9 +802,10 @@
       }
 
       /* Hover action: open a PDF in a new tab, download a ZIP. */
+      /* Bottom-left keeps it clear of the New badge in the top-right. */
       .file-card__action {
         position: absolute;
-        right: 8px;
+        left: 8px;
         bottom: 8px;
         z-index: 1;
         display: grid;
@@ -3623,8 +3624,19 @@
           </details>
           <!-- AUTO-FILES-START -->
           <details>
-            <summary>Internship</summary>
+            <summary>
+              Internship
+              <span class="new-badge" title="Added in the last 3 days"
+                >New</span
+              >
+            </summary>
             <ol>
+              <li>
+                <a href="Internship/main.pdf" target="_blank">main.pdf</a>
+                <span class="new-badge" title="Added in the last 3 days"
+                  >New</span
+                >
+              </li>
               <li>
                 <a href="Internship/Parameters/CompanyName.txt" target="_blank"
                   >CompanyName.txt</a
