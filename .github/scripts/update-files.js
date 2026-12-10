@@ -145,6 +145,7 @@ function buildSections() {
 const ROOT_FOLDER_TITLES = {
   Books: "Additional Books",
   Presentation: "Presentation",
+  "1. Cover": "Blank Cover Pages",
 };
 
 // Folders whose hand-written summary uses a different name than the directory.
