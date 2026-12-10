@@ -364,8 +364,9 @@ function isNewlyIndexed(folder) {
 
 /** Sort key of an existing folder tile: its visible label. */
 function folderSortKey(info) {
-  // Hand-written tiles often carry a course code before the folder name.
+  // Drop a leading emoji and a course code before the folder name.
   const label = info.summary
+    .replace(/^[^\p{L}\p{N}]+/u, "")
     .replace(/^[A-Z]{2,5}\s*\d{3,4}\s*[:\-\u2013\u2014]\s*/, "")
     .trim();
   if (label) return label;
@@ -587,7 +588,14 @@ function describeDetails(html, node, section) {
   masked += inner.slice(cursor);
 
   const summaryMatch = /<summary\b[^>]*>([\s\S]*?)<\/summary>/i.exec(inner);
-  const summary = summaryMatch ? stripTags(summaryMatch[1]) : "";
+  const summary = summaryMatch
+    ? stripTags(
+        summaryMatch[1].replace(
+          /<span\b[^>]*\bnew-badge\b[^>]*>[\s\S]*?<\/span>/gi,
+          " ",
+        ),
+      )
+    : "";
 
   const anchors = [];
   const anchorPattern =
