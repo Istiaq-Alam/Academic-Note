@@ -22,8 +22,9 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const INDEX_FILE = path.join(ROOT, "index.html");
 const START = "<!-- AUTO-FILES-START -->";
 const END = "<!-- AUTO-FILES-END -->";
-const NEW_BADGE =
-  ' <span class="new-badge" title="Added in the latest commit">New</span>';
+// Folders first committed within this many days keep the "New" badge.
+const NEW_BADGE_DAYS = 7;
+const NEW_BADGE = ` <span class="new-badge" title="Added in the last ${NEW_BADGE_DAYS} days">New</span>`;
 
 const SUPPORTED_EXTENSIONS = new Set([
   ".pdf",
@@ -81,6 +82,12 @@ function buildSections(html) {
     {
       id: "books",
       roots: ["Books"],
+    },
+    {
+      id: "hand-notes",
+      roots: ["Internship"],
+      // One tile for the whole folder instead of one per subfolder.
+      rootAsFolder: true,
     },
     {
       id: "archive",
@@ -213,6 +220,18 @@ function collectSectionFolders(section) {
       continue;
     }
 
+    if (section.rootAsFolder) {
+      const files = walkFiles(absoluteRoot, root, exclusions);
+      if (files.length > 0) {
+        folders.push({
+          rel: root,
+          title: ROOT_FOLDER_TITLES[root] || path.posix.basename(root),
+          files,
+        });
+      }
+      continue;
+    }
+
     const sorted = entries
       .filter((entry) => !isIgnored(entry.name))
       .sort((a, b) => naturalSort(a.name, b.name));
@@ -255,60 +274,50 @@ function collectSectionFolders(section) {
 }
 
 /**
- * Local paths linked by the previous commit's index.html, or null when git
- * cannot supply it (for example outside a repository). Used to badge folders
- * that the bot indexed for the first time in the latest commit.
+ * Commit time of the first commit that added files below `rel`, in
+ * milliseconds, or null when git cannot answer (for example a shallow clone).
  */
-function previousIndexPaths() {
-  let previous;
+function folderAddedAt(rel) {
+  let output;
   try {
-    previous = execFileSync("git", ["show", "HEAD:index.html"], {
-      cwd: ROOT,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-      maxBuffer: 64 * 1024 * 1024,
-    });
+    output = execFileSync(
+      "git",
+      ["log", "--diff-filter=A", "--format=%ct", "--reverse", "--", rel],
+      {
+        cwd: ROOT,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        maxBuffer: 16 * 1024 * 1024,
+      },
+    ).trim();
   } catch (error) {
     return null;
   }
 
-  const paths = new Set();
-  const anchorPattern =
-    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-  let match;
-
-  while ((match = anchorPattern.exec(previous)) !== null) {
-    const rel = localPathFromHref(match[1] ?? match[2] ?? match[3] ?? "");
-    if (rel) paths.add(rel);
-  }
-
-  return paths;
+  const seconds = Number(output.split("\n")[0]);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null;
 }
 
-/** True when no file of this folder was linked in the previous commit. */
-function isNewlyIndexed(folder, previousPaths) {
-  if (!previousPaths) return false;
+/** True while the folder is younger than the badge window. */
+function isNewlyIndexed(folder) {
+  const addedAt = folderAddedAt(folder.rel);
+  if (!addedAt) return false;
 
-  const prefix = `${folder.rel}/`;
-  for (const rel of previousPaths) {
-    if (rel === folder.rel || rel.startsWith(prefix)) return false;
-  }
-
-  return true;
+  return Date.now() - addedAt <= NEW_BADGE_DAYS * 24 * 60 * 60 * 1000;
 }
 
-/** Sort key of an existing folder tile: its directory name when known. */
+/** Sort key of an existing folder tile: its visible label. */
 function folderSortKey(info) {
+  // Hand-written tiles often carry a course code before the folder name.
+  const label = info.summary
+    .replace(/^[A-Z]{2,5}\s*\d{3,4}\s*[:\-\u2013\u2014]\s*/, "")
+    .trim();
+  if (label) return label;
+
   const bases = new Set(
     [...info.dirs].map((dir) => path.posix.basename(dir)).filter(Boolean),
   );
-  if (bases.size === 1) return [...bases][0];
-
-  // Hand-written tiles often carry a course code before the folder name.
-  const stripped = info.summary
-    .replace(/^[A-Z]{2,5}\s*\d{3,4}\s*[:\-\u2013\u2014]\s*/, "")
-    .trim();
-  return stripped || info.summary;
+  return bases.size === 1 ? [...bases][0] : "";
 }
 
 /** Start of the last <li> element opened before `limit`, or -1. */
@@ -676,7 +685,6 @@ function run() {
 
   const allDetails = collectDetails(html);
   const sections = buildSections(html);
-  const previousPaths = previousIndexPaths();
   const insertions = [];
   let addedFiles = 0;
   let addedFolders = 0;
