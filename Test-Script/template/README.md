@@ -90,6 +90,8 @@ python3 -m http.server 8080
 
 Open <http://localhost:8080>. PDF previews need an internet connection because PDF.js loads from a CDN.
 
+In GitHub Codespaces, use `python3 -m http.server 8000`, open the **Ports** tab, and click port `8000`.
+
 ---
 
 ## 3. Publish the site
@@ -102,7 +104,7 @@ After the project is on GitHub, run:
 ./deploy.sh
 ```
 
-It uploads the latest files, enables GitHub Pages for the current branch at the repository root, and prints the public URL. It needs the **GitHub CLI** (`gh`) installed and logged in.
+It uploads the latest files, enables GitHub Pages for the current branch at the repository root, and prints the public URL. It needs the **GitHub CLI** (`gh`) installed and logged in. When this project is created inside GitHub Codespaces, the setup script runs this deployment automatically after the first push.
 
 Without `gh`, use repository **Settings → Pages → Deploy from a branch → `main` / root**.
 

@@ -143,55 +143,140 @@ while [ "$index" -le "$SECTION_COUNT" ]; do
 done
 
 printf '\n'
-OUTPUT="$(prompt "Project folder" "./$DEFAULT_SLUG")"
-require_value "$OUTPUT" "Project folder cannot be empty."
+ROOT_MODE=0
+GIT_ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+IS_CODESPACES=0
+case "${CODESPACES:-}" in true|1) IS_CODESPACES=1 ;; esac
+case "${GITHUB_CODESPACES:-}" in true|1) IS_CODESPACES=1 ;; esac
 
-case "$OUTPUT" in
-  /*) OUTPUT_DIR="$OUTPUT" ;;
-  *) OUTPUT_DIR="$PWD/$OUTPUT" ;;
-esac
-OUTPUT_DIR="${OUTPUT_DIR%/}"
-
-if [ -d "$OUTPUT_DIR" ] && [ -n "$(ls -A "$OUTPUT_DIR" 2>/dev/null || true)" ]; then
-  fail "The folder already exists and is not empty: $OUTPUT_DIR
-Choose another folder or remove that folder first."
+if [ "$IS_CODESPACES" -eq 1 ] && [ -n "$GIT_ROOT" ]; then
+  case "$SCRIPT_DIR" in
+    "$GIT_ROOT"|"$GIT_ROOT"/*)
+      printf '%sGitHub Codespace detected.%s\n' "$BOLD" "$RESET"
+      printf 'The website can be generated directly in this repository root (%s).\n' "$GIT_ROOT"
+      GENERATE_IN_ROOT="$(prompt "Generate in the repository root? (Y/n)" "Y")"
+      case "$(lower "$GENERATE_IN_ROOT")" in
+        n|no) ;;
+        *)
+          for item in index.html site.conf Assets Routine tools upload.sh deploy.sh; do
+            if [ -e "$GIT_ROOT/$item" ]; then
+              fail "Cannot use the repository root: $item already exists in $GIT_ROOT.
+Use a separate project folder or remove the existing site first."
+            fi
+          done
+          ROOT_MODE=1
+          OUTPUT_DIR="$GIT_ROOT"
+          ;;
+      esac
+      ;;
+  esac
 fi
 
-DEFAULT_AUTHOR="$(git config --global user.name 2>/dev/null || true)"
-[ -n "$DEFAULT_AUTHOR" ] || DEFAULT_AUTHOR="${USER:-}"
+if [ "$ROOT_MODE" -eq 0 ]; then
+  OUTPUT="$(prompt "Project folder" "./$DEFAULT_SLUG")"
+  require_value "$OUTPUT" "Project folder cannot be empty."
+
+  case "$OUTPUT" in
+    /*) OUTPUT_DIR="$OUTPUT" ;;
+    *) OUTPUT_DIR="$PWD/$OUTPUT" ;;
+  esac
+  OUTPUT_DIR="${OUTPUT_DIR%/}"
+
+  if [ -d "$OUTPUT_DIR" ] && [ -n "$(ls -A "$OUTPUT_DIR" 2>/dev/null || true)" ]; then
+    fail "The folder already exists and is not empty: $OUTPUT_DIR
+Choose another folder or remove that folder first."
+  fi
+fi
+
+if [ "$ROOT_MODE" -eq 1 ]; then
+  DEFAULT_AUTHOR="$(git -C "$OUTPUT_DIR" config user.name 2>/dev/null || true)"
+  DEFAULT_EMAIL="$(git -C "$OUTPUT_DIR" config user.email 2>/dev/null || true)"
+  [ -n "$DEFAULT_AUTHOR" ] || DEFAULT_AUTHOR="$(git config --global user.name 2>/dev/null || true)"
+  [ -n "$DEFAULT_EMAIL" ] || DEFAULT_EMAIL="$(git config --global user.email 2>/dev/null || true)"
+else
+  DEFAULT_AUTHOR="$(git config --global user.name 2>/dev/null || true)"
+  DEFAULT_EMAIL="$(git config --global user.email 2>/dev/null || true)"
+fi
+[ -n "$DEFAULT_AUTHOR" ] || DEFAULT_AUTHOR="${GITHUB_USER:-${GITHUB_ACTOR:-${USER:-}}}"
+[ -n "$DEFAULT_EMAIL" ] || {
+  CODEOWNER="${GITHUB_USER:-${GITHUB_ACTOR:-}}"
+  if [ -n "$CODEOWNER" ]; then
+    DEFAULT_EMAIL="${CODEOWNER}@users.noreply.github.com"
+  fi
+}
+
 AUTHOR="$(prompt "Your name for git commits" "$DEFAULT_AUTHOR")"
 require_value "$AUTHOR" "Git author name cannot be empty."
 
-DEFAULT_EMAIL="$(git config --global user.email 2>/dev/null || true)"
 AUTHOR_EMAIL="$(prompt "Your email for git commits" "$DEFAULT_EMAIL")"
 require_value "$AUTHOR_EMAIL" "Git author email cannot be empty."
 
-printf '\n%sGitHub%s\n' "$BOLD" "$RESET"
-printf 'Create an empty repository on github.com first, or use the GitHub CLI.\n'
-REPO_URL="$(prompt "GitHub repository URL (leave blank to stay local)")"
-
-USE_GH=0
-GH_REPO_NAME=""
-GH_VISIBILITY="private"
-if [ -z "$REPO_URL" ] && command -v gh >/dev/null 2>&1; then
-  CREATE_GH="$(prompt "Create a new GitHub repository automatically with gh? (y/N)" "N")"
-  case "$(lower "$CREATE_GH")" in
-    y|yes)
-      USE_GH=1
-      GH_REPO_NAME="$(prompt "GitHub repository name" "$DEFAULT_SLUG")"
-      require_value "$GH_REPO_NAME" "Repository name cannot be empty."
-      GH_VISIBILITY="$(prompt "Visibility (private/public)" "private")"
-      [ "$(lower "$GH_VISIBILITY")" = "public" ] || GH_VISIBILITY="private"
-      ;;
+if [ "$ROOT_MODE" -eq 1 ]; then
+  ORIGIN_URL="$(git -C "$OUTPUT_DIR" remote get-url origin 2>/dev/null || true)"
+  REPO_URL=""
+  case "$ORIGIN_URL" in
+    https://github.com/*) REPO_URL="$ORIGIN_URL" ;;
+    http://github.com/*) REPO_URL="https://github.com/${ORIGIN_URL#http://github.com/}" ;;
+    git@github.com:*) REPO_URL="https://github.com/${ORIGIN_URL#git@github.com:}" ;;
+    ssh://git@github.com/*) REPO_URL="https://github.com/${ORIGIN_URL#ssh://git@github.com/}" ;;
+    *) REPO_URL="" ;;
   esac
-elif [ -z "$REPO_URL" ]; then
-  warn "GitHub CLI (gh) not found. The project will be created locally;"
-  warn "you can add a remote later with: git remote add origin <url>"
+  REPO_URL="${REPO_URL%.git}"
+  if [ -n "$ORIGIN_URL" ]; then
+    say "Using the existing repository remote: $ORIGIN_URL"
+  else
+    warn "This repository has no origin remote; the site will be committed locally."
+  fi
+  USE_GH=0
+  GH_REPO_NAME=""
+  GH_VISIBILITY="private"
+else
+  printf '\n%sGitHub%s\n' "$BOLD" "$RESET"
+  printf 'Create an empty repository on github.com first, or use the GitHub CLI.\n'
+  REPO_URL="$(prompt "GitHub repository URL (leave blank to stay local)")"
+
+  USE_GH=0
+  GH_REPO_NAME=""
+  GH_VISIBILITY="private"
+  if [ -z "$REPO_URL" ] && command -v gh >/dev/null 2>&1; then
+    CREATE_GH="$(prompt "Create a new GitHub repository automatically with gh? (y/N)" "N")"
+    case "$(lower "$CREATE_GH")" in
+      y|yes)
+        USE_GH=1
+        GH_REPO_NAME="$(prompt "GitHub repository name" "$DEFAULT_SLUG")"
+        require_value "$GH_REPO_NAME" "Repository name cannot be empty."
+        GH_VISIBILITY="$(prompt "Visibility (private/public)" "private")"
+        [ "$(lower "$GH_VISIBILITY")" = "public" ] || GH_VISIBILITY="private"
+        ;;
+    esac
+  elif [ -z "$REPO_URL" ]; then
+    warn "GitHub CLI (gh) not found. The project will be created locally;"
+    warn "you can add a remote later with: git remote add origin <url>"
+  fi
 fi
 
-printf '\nCreating %s ...\n' "$OUTPUT_DIR"
+if [ "$ROOT_MODE" -eq 1 ]; then
+  say "Generating the website directly in the repository root ..."
+  if [ -f "$OUTPUT_DIR/README.md" ]; then
+    cp -f "$OUTPUT_DIR/README.md" "$OUTPUT_DIR/README.before-StudyShelf.md"
+  fi
+  EXISTING_IGNORE=""
+  if [ -f "$OUTPUT_DIR/.gitignore" ]; then
+    cp -f "$OUTPUT_DIR/.gitignore" "$OUTPUT_DIR/.gitignore.before-StudyShelf"
+    EXISTING_IGNORE="$(cat "$OUTPUT_DIR/.gitignore")"
+  fi
+else
+  printf '\nCreating %s ...\n' "$OUTPUT_DIR"
+fi
 mkdir -p -- "$OUTPUT_DIR"
 cp -R "$TEMPLATE_DIR/." "$OUTPUT_DIR/"
+
+if [ "$ROOT_MODE" -eq 1 ]; then
+  if [ -n "$EXISTING_IGNORE" ]; then
+    printf '\n# Rules kept from the repository before StudyShelf\n%s\n' "$EXISTING_IGNORE" >> "$OUTPUT_DIR/.gitignore"
+  fi
+  printf '\n# StudyShelf generator bundle\nTest-Script/\n' >> "$OUTPUT_DIR/.gitignore"
+fi
 
 for name in "${SECTIONS[@]}"; do
   mkdir -p -- "$OUTPUT_DIR/$name"
@@ -247,7 +332,29 @@ git -C "$OUTPUT_DIR" add -A
 git -C "$OUTPUT_DIR" commit -m "Initial academic notes site" >/dev/null
 
 PUSH_STATUS="not pushed"
-if [ -n "$REPO_URL" ]; then
+PUSHED=0
+PAGES_STATUS="not requested"
+if [ "$ROOT_MODE" -eq 1 ]; then
+  if git -C "$OUTPUT_DIR" remote get-url origin >/dev/null 2>&1; then
+    branch="$(git -C "$OUTPUT_DIR" symbolic-ref --short HEAD 2>/dev/null || echo main)"
+    say "Pushing the website commit to GitHub ($branch) ..."
+    if git -C "$OUTPUT_DIR" rev-parse --abbrev-ref --symbolic-full-name '@{u}' >/dev/null 2>&1; then
+      push_command=(git -C "$OUTPUT_DIR" push)
+    else
+      push_command=(git -C "$OUTPUT_DIR" push -u origin "$branch")
+    fi
+    if "${push_command[@]}"; then
+      PUSH_STATUS="pushed to $ORIGIN_URL"
+      PUSHED=1
+    else
+      PUSH_STATUS="commit created, but the push failed"
+      warn "The push failed. Check the Codespace's GitHub access, then run:"
+      warn "  cd \"$OUTPUT_DIR\" && git push"
+    fi
+  else
+    PUSH_STATUS="committed locally (no origin remote)"
+  fi
+elif [ -n "$REPO_URL" ]; then
   git -C "$OUTPUT_DIR" remote add origin "$REPO_URL"
   say "Pushing the first commit to GitHub ..."
   if git -C "$OUTPUT_DIR" push -u origin main; then
@@ -273,13 +380,71 @@ elif [ "$USE_GH" -eq 1 ]; then
   fi
 fi
 
+if [ "$ROOT_MODE" -eq 1 ] && [ "$PUSHED" -eq 1 ]; then
+  if command -v gh >/dev/null 2>&1 && ! gh auth status >/dev/null 2>&1 &&
+      [ -n "${GITHUB_TOKEN:-}" ] && [ -z "${GH_TOKEN:-}" ]; then
+    export GH_TOKEN="$GITHUB_TOKEN"
+    say "Using the Codespaces GITHUB_TOKEN for GitHub CLI authentication."
+  fi
+
+  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+    say "Enabling GitHub Pages automatically ..."
+    if (cd "$OUTPUT_DIR" && ./deploy.sh --skip-upload); then
+      PAGES_STATUS="enabled"
+    else
+      PAGES_STATUS="automatic setup failed"
+      warn "GitHub Pages was not enabled automatically. Trying the GitHub Actions fallback ..."
+
+      workflow_started=0
+      for attempt in 1 2 3; do
+        if (cd "$OUTPUT_DIR" && gh workflow run pages.yml --ref "${branch:-main}" >/dev/null 2>&1); then
+          workflow_started=1
+          break
+        fi
+        sleep 3
+      done
+
+      if [ "$workflow_started" -eq 1 ]; then
+        PAGES_STATUS="queued via GitHub Actions"
+        say "The Pages fallback workflow was queued. Check the Actions tab for progress."
+      else
+        warn "Could not queue the fallback automatically."
+        warn "Open the Actions tab, choose the Pages Fallback workflow, and click Run workflow."
+      fi
+    fi
+  else
+    PAGES_STATUS="not enabled (GitHub CLI not authenticated)"
+    warn "GitHub Pages was not enabled automatically because GitHub CLI is not logged in."
+    warn "Run ./deploy.sh from the repository root when ready, or start the Pages Fallback workflow in the Actions tab."
+  fi
+fi
+
 printf '\n%sDone!%s\n' "$GREEN$BOLD" "$RESET"
 printf '  Project:  %s (%s)\n' "$OUTPUT_DIR" "$PROJECT_NAME"
 printf '  Sections: %s\n' "$SECTION_COUNT"
 printf '  Git:      %s\n' "$PUSH_STATUS"
+if [ "$ROOT_MODE" -eq 1 ]; then
+  printf '  Pages:    %s\n' "$PAGES_STATUS"
+fi
 printf '\n%sNext steps%s\n' "$BOLD" "$RESET"
 printf '  1. Open the section folders, create subfolders, and paste your files.\n'
-printf '  2. Run:  cd "%s" && ./upload.sh\n' "$OUTPUT_DIR"
-printf '  3. Publish with GitHub Pages: cd "%s" && ./deploy.sh\n' "$OUTPUT_DIR"
-printf '     (or connect the repository to Netlify, Vercel or Cloudflare Pages).\n'
+if [ "$ROOT_MODE" -eq 1 ]; then
+  printf '  2. Run:  ./upload.sh\n'
+  printf '  3. Preview in Codespaces: python3 -m http.server 8000\n'
+  printf '     Then open the Ports tab and click port 8000.\n'
+  if [ "$PAGES_STATUS" = "enabled" ]; then
+    printf '  4. Re-run Pages deployment any time: ./deploy.sh\n'
+  elif [ "$PAGES_STATUS" = "queued via GitHub Actions" ]; then
+    printf '  4. Check deployment progress in the Actions tab (Pages Fallback).\n'
+  else
+    printf '  4. Publish with GitHub Pages: ./deploy.sh\n'
+    printf '     If that cannot enable Pages, run the Pages Fallback workflow in the Actions tab.\n'
+  fi
+  printf '\nThe generator bundle is ignored by git, so Test-Script/ stays out of the website repository.\n'
+  printf 'Your previous README was saved as README.before-StudyShelf.md.\n'
+else
+  printf '  2. Run:  cd "%s" && ./upload.sh\n' "$OUTPUT_DIR"
+  printf '  3. Publish with GitHub Pages: cd "%s" && ./deploy.sh\n' "$OUTPUT_DIR"
+  printf '     (or connect the repository to Netlify, Vercel or Cloudflare Pages).\n'
+fi
 printf '\nThe daily GitHub Action removes expired New badges automatically.\n'

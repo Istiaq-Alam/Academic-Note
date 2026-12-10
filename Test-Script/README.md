@@ -7,9 +7,15 @@
 | Path | Purpose |
 | --- | --- |
 | `create-project.sh` | Interactive generator. This is the master script. |
+| `create-project.bat` | Windows launcher — double-click to start the generator. |
 | `template/` | Source files copied into every generated project. **Keep this folder next to the script.** |
 
 Share the whole `Test-Script` folder (or a ZIP of it), not just `create-project.sh`.
+
+There are two setup paths:
+
+- **GitHub Codespaces** — create a repository, paste the bundle there, and run the generator in the browser. No local install is needed. See [GitHub Codespaces setup](#github-codespaces-setup-browser-only).
+- **Local computer** — install Git and Python once, then follow the step-by-step guide below.
 
 ## Requirements
 
@@ -17,6 +23,55 @@ Share the whole `Test-Script` folder (or a ZIP of it), not just `create-project.
 - **Git** — <https://git-scm.com/downloads>
 - **Python 3** — <https://www.python.org/downloads/>
 - Optional: **GitHub CLI** (`gh`) to create the GitHub repository automatically.
+
+## GitHub Codespaces setup (browser only)
+
+You can build the website without installing Git or Python on your computer.
+
+1. **Create a repository** on GitHub. An empty repository, or one with only a README, is fine.
+2. Open the repository and choose **Code → Codespaces → Create codespace on main**.
+3. **Add the bundle to the repository root.** Drag `StudyShelf-Generator.zip` into the Codespace file explorer, then run:
+
+   ```bash
+   unzip StudyShelf-Generator.zip -d .
+   rm StudyShelf-Generator.zip
+   ```
+
+   If `unzip` is unavailable, use `python3 -m zipfile -e StudyShelf-Generator.zip .`.
+
+   If you uploaded the extracted folder instead, make sure you have a `Test-Script/` folder at the repository root.
+4. **Run the generator:**
+
+   ```bash
+   bash Test-Script/create-project.sh
+   ```
+
+5. Answer the department, batch and section questions.
+6. When the script detects Codespaces, it asks **Generate in the repository root? (Y/n)**. Press Enter to accept.
+
+   The script then writes `index.html`, the section folders and the site tools directly into the repository root. It preserves `.git`, uses the existing GitHub remote, commits and pushes. It keeps `Test-Script/` out of the repository with a `.gitignore` rule and saves the old README as `README.before-StudyShelf.md`.
+
+   After the push, it automatically enables GitHub Pages when the GitHub CLI is available and authenticated, then prints the public URL.
+
+   If the repository already contains an `index.html` or `site.conf`, the script stops instead of overwriting an existing site.
+7. **Preview it:**
+
+   ```bash
+   python3 -m http.server 8000
+   ```
+
+   Open the **Ports** tab in Codespaces and click port `8000`. Stop the server with `Ctrl+C` when finished.
+8. **If Pages was not enabled automatically**, publish it manually:
+
+   ```bash
+   ./deploy.sh
+   ```
+
+   This enables GitHub Pages and prints the public URL. If `gh` is not authenticated, log in first with `gh auth login`, or use repository **Settings → Pages → Deploy from a branch → `main` / root**.
+
+After generation, you can edit `Routine/routine.md`, add files to the section folders, and run `./upload.sh` from the repository root.
+
+> The normal desktop setup continues below. Use it when you want to create a separate project folder on your own computer.
 
 ## Step-by-step setup
 
@@ -28,7 +83,7 @@ Install these before running the generator:
 - **Python 3** — <https://www.python.org/downloads/>
 - Optional: **GitHub CLI** (`gh`) — <https://cli.github.com/>
 
-On Windows, install **Git for Windows** (it includes Git Bash) and tick **Add python.exe to PATH** during the Python install.
+On Windows, install **Git for Windows** (it includes Git Bash) and tick **Add python.exe to PATH** during the Python install. The included `create-project.bat` uses Git Bash, so the default Git installation options are fine.
 
 Check that they work:
 
@@ -53,10 +108,11 @@ Do not move `create-project.sh` away from `template/`; the script copies that fo
 
 ### Step 3 — Open a terminal in the folder
 
-- **Windows:** open the `Test-Script` folder in File Explorer, right-click inside it, and choose **Open Git Bash here**.
+- **Windows (easiest):** open the `Test-Script` folder in File Explorer and double-click **`create-project.bat`**. It finds Git Bash, opens the generator, and waits at the end so the messages stay visible.
+- **Windows (manual):** right-click inside the folder and choose **Open Git Bash here**.
 - **macOS / Linux:** open Terminal and run `cd path/to/Test-Script`.
 
-Confirm you are in the right place:
+For the manual route, confirm you are in the right place:
 
 ```bash
 ls create-project.sh template
@@ -69,6 +125,8 @@ bash create-project.sh
 ```
 
 On macOS or Linux you can also use `./create-project.sh`.
+
+On Windows, double-clicking `create-project.bat` does this automatically.
 
 ### Step 5 — Answer the questions
 
@@ -196,7 +254,11 @@ See `Routine/routine.md` for the short editing guide. No code changes are needed
 
 **`bash: create-project.sh: No such file or directory`**
 
-You are not inside the `Test-Script` folder. Run `cd` to the folder that contains `create-project.sh`.
+You are not inside the `Test-Script` folder. Run `cd` to the folder that contains `create-project.sh`. On Windows, use `create-project.bat` so the folder is selected automatically.
+
+**Windows says Git Bash was not found**
+
+Install Git for Windows from <https://git-scm.com/downloads>, then run `create-project.bat` again. Restart the terminal if Git was just installed.
 
 **`python3: command not found`**
 

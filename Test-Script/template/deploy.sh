@@ -6,6 +6,7 @@
 #   - the GitHub CLI (gh) is installed and logged in
 #
 # Run: ./deploy.sh
+# Used by create-project.sh as: ./deploy.sh --skip-upload
 
 set -euo pipefail
 
@@ -14,6 +15,14 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 say() { printf '\033[1;34m%s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m%s\033[0m\n' "$*" >&2; }
 fail() { printf '\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
+
+SKIP_UPLOAD=0
+for argument in "$@"; do
+  case "$argument" in
+    --skip-upload) SKIP_UPLOAD=1 ;;
+    *) fail "Unknown option: $argument" ;;
+  esac
+done
 
 command -v git >/dev/null 2>&1 || fail "Git is required."
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
@@ -32,6 +41,13 @@ if ! command -v gh >/dev/null 2>&1; then
   warn "  2. Repository Settings -> Pages -> Deploy from a branch."
   warn "  3. Choose the main branch and the / (root) folder."
   exit 1
+fi
+
+if ! gh auth status >/dev/null 2>&1; then
+  if [ -n "${GITHUB_TOKEN:-}" ] && [ -z "${GH_TOKEN:-}" ]; then
+    export GH_TOKEN="$GITHUB_TOKEN"
+    say "Using the Codespaces GITHUB_TOKEN for GitHub CLI authentication."
+  fi
 fi
 
 if ! gh auth status >/dev/null 2>&1; then
@@ -57,11 +73,15 @@ fi
 
 branch="$(git symbolic-ref --short HEAD 2>/dev/null || echo main)"
 
-say "Uploading the latest files ..."
-if [ -x ./upload.sh ]; then
-  ./upload.sh
+if [ "$SKIP_UPLOAD" -eq 0 ]; then
+  say "Uploading the latest files ..."
+  if [ -x ./upload.sh ]; then
+    ./upload.sh
+  else
+    fail "upload.sh is missing or not executable."
+  fi
 else
-  fail "upload.sh is missing or not executable."
+  say "Skipping upload; the site was just pushed."
 fi
 
 say "Enabling GitHub Pages for $repo ($branch, root folder) ..."

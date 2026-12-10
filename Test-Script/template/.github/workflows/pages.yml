@@ -1,0 +1,87 @@
+name: Pages Fallback
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check Pages mode
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.mode.outputs.deploy }}
+
+    steps:
+      - name: Decide whether this run should deploy
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          deploy=false
+
+          # A manual run is an explicit request to switch to the Actions source.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            deploy=true
+          else
+            build_type="$(gh api "repos/$GITHUB_REPOSITORY/pages" \
+              --jq '.build_type // "legacy"' 2>/dev/null || echo "none")"
+            if [ "$build_type" = "workflow" ]; then
+              deploy=true
+            fi
+          fi
+
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Deploy static site
+    needs: prepare
+    if: needs.prepare.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Switch Pages to the GitHub Actions source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The fallback only runs when Pages is missing or already uses Actions.
+          # If a legacy branch site exists, switch it so this workflow can publish.
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/pages" \
+              -f "build_type=workflow" >/dev/null
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Prepare the static site
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
