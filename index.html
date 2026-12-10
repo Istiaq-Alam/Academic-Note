@@ -801,6 +801,38 @@
         pointer-events: none;
       }
 
+      /* Hover action: open a PDF in a new tab, download a ZIP. */
+      .file-card__action {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        z-index: 1;
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        background: rgba(17, 24, 39, 0.82);
+        color: #fff;
+        opacity: 0;
+        transform: translateY(4px) scale(0.96);
+        transition:
+          opacity 0.2s var(--ease-out),
+          transform 0.2s var(--ease-out);
+        pointer-events: none;
+      }
+
+      .file-card:hover .file-card__action,
+      .file-card:focus-visible .file-card__action {
+        opacity: 1;
+        transform: none;
+      }
+
+      .file-card__action svg {
+        width: 14px;
+        height: 14px;
+      }
+
       /* ─── FILE MANAGER: FOLDER DIALOG ─── */
       body.has-folder-dialog {
         overflow: hidden;
@@ -7846,15 +7878,25 @@
           }
         }
 
+        const OPEN_IN_TAB_ICON =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>';
+        const DOWNLOAD_ICON =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>';
+
         function createFileCard(file) {
           const card = document.createElement("a");
+          const isZip = file.ext === "zip";
           card.className = "file-card";
           card.href = documentViewerHref(file) || file.href;
           card.target = "_blank";
           card.rel = "noopener noreferrer";
+          if (isZip) card.setAttribute("download", "");
           card.setAttribute(
             "aria-label",
-            `${file.label} (${file.typeLabel}), opens in a new tab`,
+
+            `${file.label} (${file.typeLabel}), ${
+              isZip ? "downloads the file" : "opens in a new tab"
+            }`,
           );
 
           if (file.isNew) {
@@ -7959,6 +8001,15 @@
           type.append(typeIcon, document.createTextNode(file.typeLabel));
 
           thumb.append(fallback);
+
+          if (file.typeKey === "pdf" || isZip) {
+            const action = document.createElement("span");
+            action.className = "file-card__action";
+            action.setAttribute("aria-hidden", "true");
+            action.title = isZip ? "Download" : "Open in new tab";
+            action.innerHTML = isZip ? DOWNLOAD_ICON : OPEN_IN_TAB_ICON;
+            thumb.append(action);
+          }
 
           const info = document.createElement("span");
           info.className = "file-info";
