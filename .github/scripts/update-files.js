@@ -57,19 +57,58 @@ const IGNORED_NAMES = new Set([
  * Each section maps to the folders whose files belong in it.
  * Immediate subfolders become folder tiles; files are collected recursively.
  *
- * Class Lectures owns every folder inside `CSE Class Notes` that the Archive
- * section does not already document, so a newly created course folder shows up
- * there without touching this file. Archive only keeps tracking the folders it
- * already lists. Lab Reports, Resource and Books adopt every new subfolder.
+ * Class Lectures shows only the current semester's courses, named in
+ * CLASS_LECTURE_FOLDERS. Every other course folder falls through to Archive,
+ * and Competitive Programming moves to Books, so a newly created folder shows
+ * up somewhere without editing this file. Lab Reports, Resource and Books
+ * adopt every new subfolder.
  */
-function buildSections(html) {
-  const archived = archiveCoveredDirs(html);
+const CLASS_LECTURE_FOLDERS = [
+  "Computer Graphics",
+  "Computer Graphics Lab",
+  "Machine Learning",
+  "Machine Learning Lab",
+  "VLSI Design",
+  "VLSI Design Lab",
+].map((name) => `CSE Class Notes/${name}`);
 
+const CERT_EXTRAS = ["CSE Class Notes/Competitive Programming"];
+
+// Course codes from Routine/CSE-20 Course List.docx.
+const COURSE_CODES = {
+  "Alogithm Analysis Design": "CSE2203",
+  "Artificial Intelligence": "CSE4103",
+  "Compiler Design": "CSE3103",
+  "Computer Architecture": "CSE3202",
+  "Computer Graphics": "CSE4203",
+  "Computer Graphics Lab": "CSE4204",
+  "Computer Networks": "CSE3203",
+  "DataBase Management System": "CSE2205",
+  "Data Communication": "CSE3107",
+  "Data Structure": "CSE2103",
+  "Digital Image Processing": "CSE4110",
+  "Digital Logic Design": "CSE2105",
+  "Digital System Design": "CSE4105",
+  "Discrete Mathematics": "CSE1204",
+  "Industrial Management": "IPE4102",
+  "Java OOP": "CSE1205",
+  "Machine Learning": "CSE4213",
+  "Machine Learning Lab": "CSE4214",
+  "Microprocessor": "CSE3105",
+  "Operating System": "CSE3205",
+  "Software Engineering": "CSE3101",
+  SPL: "CSE1201",
+  TOC: "CSE2207",
+  "VLSI Design": "CSE4217",
+  "VLSI Design Lab": "CSE4218",
+};
+
+function buildSections() {
   return [
     {
       id: "class-lectures",
       roots: ["CSE Class Notes"],
-      exclude: [...archived],
+      allow: CLASS_LECTURE_FOLDERS,
     },
     {
       id: "lab-reports",
@@ -81,22 +120,24 @@ function buildSections(html) {
     },
     {
       id: "books",
-      roots: ["Books"],
+      roots: ["Books", ...CERT_EXTRAS],
+      // Competitive Programming stays one tile instead of listing its folders.
+      rootAsFolder: CERT_EXTRAS,
     },
     {
       id: "hand-notes",
-      roots: ["Internship"],
+      roots: ["Internship", "Assignment"],
       // One tile for the whole folder instead of one per subfolder.
       rootAsFolder: true,
     },
     {
       id: "archive",
       roots: ["CSE Class Notes", "Presentation"],
-      exclude: ["Presentation/template"],
-      folderFilter: (folder) =>
-        folder.rootGroup ||
-        archived.has(folder.rel) ||
-        folder.rel.startsWith("Presentation/"),
+      exclude: [
+        "Presentation/template",
+        ...CLASS_LECTURE_FOLDERS,
+        ...CERT_EXTRAS,
+      ],
     },
   ];
 }
@@ -118,6 +159,12 @@ const collator = new Intl.Collator("en", {
 
 function naturalSort(a, b) {
   return collator.compare(a, b);
+}
+
+/** Display title of a folder tile, with its course code when known. */
+function folderTitle(name) {
+  if (COURSE_CODES[name]) return `${COURSE_CODES[name]} : ${name}`;
+  return ROOT_FOLDER_TITLES[name] || name;
 }
 
 function isSupportedFile(name) {
@@ -220,12 +267,17 @@ function collectSectionFolders(section) {
       continue;
     }
 
-    if (section.rootAsFolder) {
+    const asFolder =
+      section.rootAsFolder === true ||
+      (Array.isArray(section.rootAsFolder) &&
+        section.rootAsFolder.includes(root));
+
+    if (asFolder) {
       const files = walkFiles(absoluteRoot, root, exclusions);
       if (files.length > 0) {
         folders.push({
           rel: root,
-          title: ROOT_FOLDER_TITLES[root] || path.posix.basename(root),
+          title: folderTitle(path.posix.basename(root)),
           files,
         });
       }
@@ -247,7 +299,7 @@ function collectSectionFolders(section) {
         exclusions,
       );
       if (files.length === 0) continue;
-      folders.push({ rel: relative, title: entry.name, files });
+      folders.push({ rel: relative, title: folderTitle(entry.name), files });
     }
 
     const rootFiles = sorted
@@ -263,14 +315,18 @@ function collectSectionFolders(section) {
     if (rootFiles.length > 0) {
       folders.push({
         rel: root,
-        title: ROOT_FOLDER_TITLES[root] || path.posix.basename(root),
+        title: folderTitle(path.posix.basename(root)),
         files: rootFiles,
         rootGroup: true,
       });
     }
   }
 
-  return folders.sort((a, b) => naturalSort(a.rel, b.rel));
+  const allowed = section.allow
+    ? folders.filter((folder) => section.allow.includes(folder.rel))
+    : folders;
+
+  return allowed.sort((a, b) => naturalSort(a.rel, b.rel));
 }
 
 /**
@@ -348,30 +404,6 @@ function siblingBounds(html, node) {
   }
 
   return { start: node.start, end: node.closeEnd, wrap: null };
-}
-
-/** Local CSE Class Notes folders that the Archive section already links. */
-function archiveCoveredDirs(html) {
-  const range = sectionRange(html, "archive");
-  if (!range) return new Set();
-
-  const sectionHtml = html.slice(range.start, range.end);
-  const dirs = new Set();
-  const anchorPattern =
-    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-  let match;
-
-  while ((match = anchorPattern.exec(sectionHtml)) !== null) {
-    const rel = localPathFromHref(match[1] ?? match[2] ?? match[3] ?? "");
-    if (!rel) continue;
-
-    const parts = rel.split("/");
-    if (parts.length >= 2 && parts[0] === "CSE Class Notes") {
-      dirs.add(`${parts[0]}/${parts[1]}`);
-    }
-  }
-
-  return dirs;
 }
 
 function sectionRange(html, id) {
@@ -684,7 +716,7 @@ function run() {
   html = stale.html;
 
   const allDetails = collectDetails(html);
-  const sections = buildSections(html);
+  const sections = buildSections();
   const insertions = [];
   let addedFiles = 0;
   let addedFolders = 0;
