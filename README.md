@@ -409,7 +409,7 @@ The section-to-folder mapping itself lives in `buildSections()`. If you add a se
 ### A file is not appearing
 
 - Check its extension is in `SUPPORTED_EXTENSIONS`.
-- Check the folder is inside one of the `SECTIONS` roots.
+- Check the folder is covered by a section in `buildSections()`.
 - Check the folder is not excluded (`Presentation/template`, ignored names, hidden folders).
 - Run the scanner locally and look for the “Indexed …” output.
 - Confirm the file path does not contain a newline or unsupported character.
