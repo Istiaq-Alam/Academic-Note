@@ -65,7 +65,11 @@ The site is deliberately dependency-free at runtime except for CDN libraries alr
    <details>
      <summary>CSE4203 : Computer Graphics</summary>
      <ol>
-       <li><a href="CSE Class Notes/Computer Graphics/...pdf" target="_blank">...</a></li>
+       <li>
+         <a href="CSE Class Notes/Computer Graphics/...pdf" target="_blank"
+           >...</a
+         >
+       </li>
      </ol>
    </details>
    ```
@@ -84,36 +88,36 @@ This means new entries only need to be added to the `<details>` lists. They auto
 
 ## Repository map
 
-| Path | Purpose |
-| --- | --- |
-| `index.html` | The entire academic site: markup, CSS, routine logic, and file manager. |
-| `Assets/markdown.html` | Markdown reading page. Loads `?file=<path>` and renders the file. |
-| `.github/scripts/update-files.js` | Zero-dependency indexer. Scans note folders, adds missing files, removes stale links. |
-| `.github/workflows/auto-index.yml` | GitHub Actions workflow named **File-Indexer**. |
-| `CSE Class Notes/` | Course notes, slides, assignments, and lab material. |
-| `Lab Reports/` | Lab reports, cover pages, templates, and lab task material. |
-| `Books/` | Subject books and reference PDFs. |
-| `Resource/` | Cheat sheets, notebooks, research papers, thesis material. |
-| `Presentation/` | Presentation decks and project material. |
-| `Routine/` | Source routine PDFs, DOCX files, and HTML schedules. The visible routine is the table in `index.html`. |
-| `404.html` | Static not-found page. |
-| `site.webmanifest` | PWA manifest. |
-| `old.html` | Legacy page kept for reference; not linked from the live site. |
-| `Assets/` | Markdown reader plus legacy source files and misc assets. `style.css` and `script.js` here are not loaded by `index.html`. |
-| `DESIGN.md` | Design system and interaction reference. |
+| Path                               | Purpose                                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                       | The entire academic site: markup, CSS, routine logic, and file manager.                                                    |
+| `Assets/markdown.html`             | Markdown reading page. Loads `?file=<path>` and renders the file.                                                          |
+| `.github/scripts/update-files.js`  | Zero-dependency indexer. Scans note folders, adds missing files, removes stale links.                                      |
+| `.github/workflows/auto-index.yml` | GitHub Actions workflow named **File-Indexer**.                                                                            |
+| `CSE Class Notes/`                 | Course notes, slides, assignments, and lab material.                                                                       |
+| `Lab Reports/`                     | Lab reports, cover pages, templates, and lab task material.                                                                |
+| `Books/`                           | Subject books and reference PDFs.                                                                                          |
+| `Resource/`                        | Cheat sheets, notebooks, research papers, thesis material.                                                                 |
+| `Presentation/`                    | Presentation decks and project material.                                                                                   |
+| `Routine/`                         | Source routine PDFs, DOCX files, and HTML schedules. The visible routine is the table in `index.html`.                     |
+| `404.html`                         | Static not-found page.                                                                                                     |
+| `site.webmanifest`                 | PWA manifest.                                                                                                              |
+| `old.html`                         | Legacy page kept for reference; not linked from the live site.                                                             |
+| `Assets/`                          | Markdown reader plus legacy source files and misc assets. `style.css` and `script.js` here are not loaded by `index.html`. |
+| `DESIGN.md`                        | Design system and interaction reference.                                                                                   |
 
 ---
 
 ## How notes are organised
 
-| Page section | Source folders |
-| --- | --- |
-| Class Lectures | `CSE Class Notes/Computer Graphics`, `Machine Learning`, `VLSI Design` |
-| Lab Reports | immediate subfolders of `Lab Reports/` |
-| Assignment & Notes | hand-written entries (assignment images, hand notes) |
-| Resource | immediate subfolders of `Resource/` |
-| Books | immediate subfolders of `Books/`, plus top-level books |
-| Archive | remaining `CSE Class Notes/` subfolders, plus `Presentation/` |
+| Page section       | Source folders                                                         |
+| ------------------ | ---------------------------------------------------------------------- |
+| Class Lectures     | `CSE Class Notes/Computer Graphics`, `Machine Learning`, `VLSI Design` |
+| Lab Reports        | immediate subfolders of `Lab Reports/`                                 |
+| Assignment & Notes | hand-written entries (assignment images, hand notes)                   |
+| Resource           | immediate subfolders of `Resource/`                                    |
+| Books              | immediate subfolders of `Books/`, plus top-level books                 |
+| Archive            | remaining `CSE Class Notes/` subfolders, plus `Presentation/`          |
 
 Folder mapping lives in the `SECTIONS` array in `.github/scripts/update-files.js`. Current-course directories are listed in `CURRENT_COURSE_DIRS`. Everything else under `CSE Class Notes/` goes to Archive.
 
@@ -374,14 +378,14 @@ The `Presentation/`, `Routine/`, and `Books/` files are served directly; no uplo
 
 All scanner configuration is at the top of `.github/scripts/update-files.js`.
 
-| Constant | Purpose |
-| --- | --- |
-| `SUPPORTED_EXTENSIONS` | File types included in automatic indexing. |
-| `IGNORED_NAMES` | Directories and files skipped during scans. |
-| `CURRENT_COURSE_DIRS` | Course folders shown in Class Lectures instead of Archive. |
-| `SECTIONS` | Section ID to source-folder mapping. |
-| `ROOT_FOLDER_TITLES` | Titles for files sitting directly in a scan root. |
-| `FOLDER_ALIASES` | Directory names that differ from their hand-written summary title. |
+| Constant               | Purpose                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `SUPPORTED_EXTENSIONS` | File types included in automatic indexing.                         |
+| `IGNORED_NAMES`        | Directories and files skipped during scans.                        |
+| `CURRENT_COURSE_DIRS`  | Course folders shown in Class Lectures instead of Archive.         |
+| `SECTIONS`             | Section ID to source-folder mapping.                               |
+| `ROOT_FOLDER_TITLES`   | Titles for files sitting directly in a scan root.                  |
+| `FOLDER_ALIASES`       | Directory names that differ from their hand-written summary title. |
 
 If you add a new section, give it an `id` that matches a `<section id="...">` in `index.html` and specify its roots. The scanner will add a marker block at the end of that section.
 

@@ -20,58 +20,58 @@ This document describes the visual and interaction system already used by the si
 
 ### Core palette
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--bg-dark` | `#1e1e2e` | Page background, header, dialog backdrop base |
-| `--bg-card` | `#2a2a3d` | Info cards, routine wrapper |
-| `--bg-section` | `#22223a` | Section background token |
-| `--accent` | `#ffd369` | Primary headings, logo title, focus highlights |
-| `--blue` | `#4b8bff` | Links, nav hover, folder arrows, primary interactive accent |
-| `--blue-dark` | `#3a74d8` | Hover/pressed blue where a deeper tone is needed |
-| `--text-light` | `#eee` | Primary text |
-| `--text-muted` | `#aaa` | Secondary text, metadata, descriptions |
-| `--border` | `rgba(255, 255, 255, 0.07)` | Card dividers, subtle outlines |
-| `--folder` | `#7cc4f2` | Folder illustration, folder labels, active view icon |
-| `--folder-deep` | `#4f9bd6` | Folder back panel |
-| `--folder-pale` | `#d7ecff` | Folder paper |
-| `--folder-ink` | `#16202e` | Text on light file cards |
+| Token           | Value                       | Use                                                         |
+| --------------- | --------------------------- | ----------------------------------------------------------- |
+| `--bg-dark`     | `#1e1e2e`                   | Page background, header, dialog backdrop base               |
+| `--bg-card`     | `#2a2a3d`                   | Info cards, routine wrapper                                 |
+| `--bg-section`  | `#22223a`                   | Section background token                                    |
+| `--accent`      | `#ffd369`                   | Primary headings, logo title, focus highlights              |
+| `--blue`        | `#4b8bff`                   | Links, nav hover, folder arrows, primary interactive accent |
+| `--blue-dark`   | `#3a74d8`                   | Hover/pressed blue where a deeper tone is needed            |
+| `--text-light`  | `#eee`                      | Primary text                                                |
+| `--text-muted`  | `#aaa`                      | Secondary text, metadata, descriptions                      |
+| `--border`      | `rgba(255, 255, 255, 0.07)` | Card dividers, subtle outlines                              |
+| `--folder`      | `#7cc4f2`                   | Folder illustration, folder labels, active view icon        |
+| `--folder-deep` | `#4f9bd6`                   | Folder back panel                                           |
+| `--folder-pale` | `#d7ecff`                   | Folder paper                                                |
+| `--folder-ink`  | `#16202e`                   | Text on light file cards                                    |
 
 ### Routine palette
 
 The timetable intentionally keeps its original light-paper look inside the dark page.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `#ffffff` | White | Routine wrapper, table cells, header block |
-| `#1f4fff` | Strong blue | Routine borders, headings, countdown |
-| `#f2a400` | Amber | University name highlight |
-| `#c65a12` | Burnt orange | Lunch break, “CHILL” cells |
-| `#d5fbff` | Pale cyan | Today column |
-| `#eaf0ff` | Pale blue | Active class cell |
+| Token     | Value        | Use                                        |
+| --------- | ------------ | ------------------------------------------ |
+| `#ffffff` | White        | Routine wrapper, table cells, header block |
+| `#1f4fff` | Strong blue  | Routine borders, headings, countdown       |
+| `#f2a400` | Amber        | University name highlight                  |
+| `#c65a12` | Burnt orange | Lunch break, “CHILL” cells                 |
+| `#d5fbff` | Pale cyan    | Today column                               |
+| `#eaf0ff` | Pale blue    | Active class cell                          |
 
 ### File-type colours
 
 File cards carry a type accent on the top border and icon.
 
-| Type | Accent | Tint |
-| --- | --- | --- |
-| PDF | `#c0392b` | `#fdeeee` |
-| Image | `#7c3aed` | `#f3ecff` |
-| Markdown | `#1d4ed8` | `#e9efff` |
-| Archive | `#9a5b00` | `#fff3e0` |
+| Type          | Accent    | Tint      |
+| ------------- | --------- | --------- |
+| PDF           | `#c0392b` | `#fdeeee` |
+| Image         | `#7c3aed` | `#f3ecff` |
+| Markdown      | `#1d4ed8` | `#e9efff` |
+| Archive       | `#9a5b00` | `#fff3e0` |
 | Word/document | `#2b579a` | `#e8f0fb` |
 | External link | `#0b7285` | `#e6f6f9` |
-| YouTube | `#c1121f` | `#ffecee` |
-| Code | `#157347` | `#e9f7ef` |
+| YouTube       | `#c1121f` | `#ffecee` |
+| Code          | `#157347` | `#e9f7ef` |
 
 ### Folder dialog surfaces
 
-| Surface | Value |
-| --- | --- |
-| Dialog panel / body | `#23233a` |
-| Dialog border | `rgba(124, 196, 242, 0.28)` |
-| Backdrop | `rgba(8, 10, 18, 0.76)` with `blur(6px)` |
-| Dialog shadow | `0 28px 80px rgba(0, 0, 0, 0.62)` |
+| Surface             | Value                                    |
+| ------------------- | ---------------------------------------- |
+| Dialog panel / body | `#23233a`                                |
+| Dialog border       | `rgba(124, 196, 242, 0.28)`              |
+| Backdrop            | `rgba(8, 10, 18, 0.76)` with `blur(6px)` |
+| Dialog shadow       | `0 28px 80px rgba(0, 0, 0, 0.62)`        |
 
 Do not introduce purple gradients, glassy blobs, or a new accent hue. Blue and warm yellow already carry the identity.
 
@@ -79,11 +79,11 @@ Do not introduce purple gradients, glassy blobs, or a new accent hue. Blue and w
 
 ## 3. Typography
 
-| Role | Family | Notes |
-| --- | --- | --- |
-| Page body | `"Times New Roman", serif` | Academic, document-like default for running text |
-| UI | `"Segoe UI", "Manrope", system-ui, -apple-system, sans-serif` | Headers, folder names, file metadata, badges, buttons |
-| Code | `"SFMono-Regular", Consolas, "Liberation Mono", monospace` | Previews, code blocks, raw source |
+| Role      | Family                                                        | Notes                                                 |
+| --------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| Page body | `"Times New Roman", serif`                                    | Academic, document-like default for running text      |
+| UI        | `"Segoe UI", "Manrope", system-ui, -apple-system, sans-serif` | Headers, folder names, file metadata, badges, buttons |
+| Code      | `"SFMono-Regular", Consolas, "Liberation Mono", monospace`    | Previews, code blocks, raw source                     |
 
 ### Scale in use
 
@@ -105,13 +105,13 @@ Long names must wrap with `overflow-wrap: anywhere`, not clip or overflow.
 
 The site uses a small, practical spacing set: `4`, `6`, `8`, `10`, `14`, `20`, `24`, `28`, `32`, `40`, `60` pixels.
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--radius` | `10px` | Info cards, sections |
-| Folder tile | `12px` | Tile hover surface |
-| Folder dialog panel | `0 18px 18px 18px` | Folder tab shape |
-| File card | `10px` | File surface |
-| Small controls | `6px–8px` | Nav links, summaries, view buttons |
+| Token               | Value              | Use                                |
+| ------------------- | ------------------ | ---------------------------------- |
+| `--radius`          | `10px`             | Info cards, sections               |
+| Folder tile         | `12px`             | Tile hover surface                 |
+| Folder dialog panel | `0 18px 18px 18px` | Folder tab shape                   |
+| File card           | `10px`             | File surface                       |
+| Small controls      | `6px–8px`          | Nav links, summaries, view buttons |
 
 Shadows are dark and soft. Cards lift by `translateY(-2px)` to `-3px`; they do not glow.
 
@@ -244,17 +244,17 @@ A separate reading surface that inherits the same palette.
 
 ## 7. Motion
 
-| Interaction | Motion |
-| --- | --- |
-| Tile hover | `transform` and background, `0.24s` |
-| Folder paper | opacity/translate, `0.28s–0.32s` |
-| Folder open | `folderUnfold` `0.34s` |
-| Folder close | `folderFold` `0.16s` |
-| File card hover | lift `3px`, `0.3s` |
-| Thumbnail zoom | `scale(1.025)`, `0.5s` |
-| Dialog backdrop | fade in `0.24s` |
-| Active class | `pulse` 2s infinite (routine only) |
-| Lunch break | `lunchGlow` 3s infinite (routine only) |
+| Interaction     | Motion                                 |
+| --------------- | -------------------------------------- |
+| Tile hover      | `transform` and background, `0.24s`    |
+| Folder paper    | opacity/translate, `0.28s–0.32s`       |
+| Folder open     | `folderUnfold` `0.34s`                 |
+| Folder close    | `folderFold` `0.16s`                   |
+| File card hover | lift `3px`, `0.3s`                     |
+| Thumbnail zoom  | `scale(1.025)`, `0.5s`                 |
+| Dialog backdrop | fade in `0.24s`                        |
+| Active class    | `pulse` 2s infinite (routine only)     |
+| Lunch break     | `lunchGlow` 3s infinite (routine only) |
 
 Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 
@@ -319,14 +319,14 @@ Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for most UI motion.
 
 ## 12. Implementation map
 
-| Concern | Location |
-| --- | --- |
-| Page tokens, layout, components | `index.html` `<style>` block |
-| Timeline/countdown | `index.html` inline script |
-| Folder tiles, dialog, previews | `index.html` inline FILE MANAGER script |
-| Auto-indexing | `.github/scripts/update-files.js` |
-| CI indexing workflow | `.github/workflows/auto-index.yml` |
-| Markdown reading experience | `Assets/markdown.html` |
-| Legacy/experimental assets | `Assets/`, `old.html` (not loaded by the live page) |
+| Concern                         | Location                                            |
+| ------------------------------- | --------------------------------------------------- |
+| Page tokens, layout, components | `index.html` `<style>` block                        |
+| Timeline/countdown              | `index.html` inline script                          |
+| Folder tiles, dialog, previews  | `index.html` inline FILE MANAGER script             |
+| Auto-indexing                   | `.github/scripts/update-files.js`                   |
+| CI indexing workflow            | `.github/workflows/auto-index.yml`                  |
+| Markdown reading experience     | `Assets/markdown.html`                              |
+| Legacy/experimental assets      | `Assets/`, `old.html` (not loaded by the live page) |
 
 When a future change needs a new token, add it to `:root` and to this document in the same change.

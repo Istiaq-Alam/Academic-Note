@@ -5,15 +5,19 @@ on:
     branches:
       - main
     paths:
-      - 'CSE Class Notes/**'
-      - 'Lab Reports/**'
-      - 'Books/**'
-      - 'Resource/**'
-      - 'Presentation/**'
-      - '.github/scripts/update-files.js'
+      - "CSE Class Notes/**"
+      - "Lab Reports/**"
+      - "Books/**"
+      - "Resource/**"
+      - "Presentation/**"
+      - ".github/scripts/update-files.js"
 
 permissions:
   contents: write
+
+concurrency:
+  group: file-indexer
+  cancel-in-progress: false
 
 jobs:
   file-indexer:
@@ -27,7 +31,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Update file index
         run: node .github/scripts/update-files.js
@@ -36,10 +40,31 @@ jobs:
         run: |
           git config user.name "File-Indexer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          if git diff --cached --quiet; then
-            echo "No index changes to commit."
-            exit 0
-          fi
-          git commit -m "File-Indexer: update study file index [skip ci]"
-          git push
+
+          # Another push can land while this job is running. Re-sync to the
+          # latest main, regenerate against that tree, then retry the push.
+          for attempt in 1 2 3; do
+            echo "File-Indexer attempt $attempt"
+            git fetch origin main
+            git reset --hard origin/main
+            node .github/scripts/update-files.js
+            git add index.html
+
+            if git diff --cached --quiet; then
+              echo "No index changes to commit."
+              exit 0
+            fi
+
+            git commit -m "File-Indexer: update study file index [skip ci]"
+
+            if git push origin HEAD:main; then
+              echo "Index push succeeded."
+              exit 0
+            fi
+
+            echo "Push raced with another update; retrying..."
+            sleep 5
+          done
+
+          echo "Could not push the updated index after 3 attempts." >&2
+          exit 1

@@ -12,46 +12,46 @@
  *   node .github/scripts/update-files.js
  */
 
-'use strict';
+"use strict";
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const INDEX_FILE = path.join(ROOT, 'index.html');
-const START = '<!-- AUTO-FILES-START -->';
-const END = '<!-- AUTO-FILES-END -->';
+const ROOT = path.resolve(__dirname, "..", "..");
+const INDEX_FILE = path.join(ROOT, "index.html");
+const START = "<!-- AUTO-FILES-START -->";
+const END = "<!-- AUTO-FILES-END -->";
 
 const SUPPORTED_EXTENSIONS = new Set([
-  '.pdf',
-  '.html',
-  '.doc',
-  '.docx',
-  '.ppt',
-  '.pptx',
-  '.txt',
-  '.md'
+  ".pdf",
+  ".html",
+  ".doc",
+  ".docx",
+  ".ppt",
+  ".pptx",
+  ".txt",
+  ".md",
 ]);
 
 const IGNORED_NAMES = new Set([
-  '.git',
-  '.github',
-  '.agents',
-  '.claude',
-  '.freebuff',
-  'node_modules',
-  '__pycache__',
-  '.ipynb_checkpoints',
-  'venv',
-  '.venv',
-  '.DS_Store',
-  'Thumbs.db'
+  ".git",
+  ".github",
+  ".agents",
+  ".claude",
+  ".freebuff",
+  "node_modules",
+  "__pycache__",
+  ".ipynb_checkpoints",
+  "venv",
+  ".venv",
+  ".DS_Store",
+  "Thumbs.db",
 ]);
 
 const CURRENT_COURSE_DIRS = [
-  'CSE Class Notes/Computer Graphics',
-  'CSE Class Notes/Machine Learning',
-  'CSE Class Notes/VLSI Design'
+  "CSE Class Notes/Computer Graphics",
+  "CSE Class Notes/Machine Learning",
+  "CSE Class Notes/VLSI Design",
 ];
 
 /**
@@ -60,41 +60,41 @@ const CURRENT_COURSE_DIRS = [
  */
 const SECTIONS = [
   {
-    id: 'class-lectures',
-    roots: CURRENT_COURSE_DIRS
+    id: "class-lectures",
+    roots: CURRENT_COURSE_DIRS,
   },
   {
-    id: 'lab-reports',
-    roots: ['Lab Reports']
+    id: "lab-reports",
+    roots: ["Lab Reports"],
   },
   {
-    id: 'resource',
-    roots: ['Resource']
+    id: "resource",
+    roots: ["Resource"],
   },
   {
-    id: 'books',
-    roots: ['Books']
+    id: "books",
+    roots: ["Books"],
   },
   {
-    id: 'archive',
-    roots: ['CSE Class Notes', 'Presentation'],
-    exclude: [...CURRENT_COURSE_DIRS, 'Presentation/template']
-  }
+    id: "archive",
+    roots: ["CSE Class Notes", "Presentation"],
+    exclude: [...CURRENT_COURSE_DIRS, "Presentation/template"],
+  },
 ];
 
 const ROOT_FOLDER_TITLES = {
-  Books: 'Additional Books',
-  Presentation: 'Presentation'
+  Books: "Additional Books",
+  Presentation: "Presentation",
 };
 
 // Folders whose hand-written summary uses a different name than the directory.
 const FOLDER_ALIASES = {
-  'Lab Reports/1. Cover': 'Blank Cover Pages'
+  "Lab Reports/1. Cover": "Blank Cover Pages",
 };
 
-const collator = new Intl.Collator('en', {
+const collator = new Intl.Collator("en", {
   numeric: true,
-  sensitivity: 'base'
+  sensitivity: "base",
 });
 
 function naturalSort(a, b) {
@@ -106,51 +106,51 @@ function isSupportedFile(name) {
 }
 
 function isIgnored(name) {
-  return name.startsWith('.') || IGNORED_NAMES.has(name);
+  return name.startsWith(".") || IGNORED_NAMES.has(name);
 }
 
 function toPosix(value) {
-  return value.split(path.sep).join('/');
+  return value.split(path.sep).join("/");
 }
 
 function encodePath(relativePath) {
   return relativePath
-    .split('/')
+    .split("/")
     .map((segment) => encodeURIComponent(segment))
-    .join('/');
+    .join("/");
 }
 
 function escapeHtml(value) {
   return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function decodeEntities(value) {
   return String(value)
-    .replace(/&amp;/gi, '&')
+    .replace(/&amp;/gi, "&")
     .replace(/&quot;/gi, '"')
     .replace(/&#0*39;|&apos;/gi, "'")
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&nbsp;/gi, ' ');
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&nbsp;/gi, " ");
 }
 
 function normalizePath(value) {
   return String(value)
-    .replace(/\\/g, '/')
-    .replace(/\/+/g, '/')
-    .replace(/^\.\//, '')
-    .replace(/\/$/, '');
+    .replace(/\\/g, "/")
+    .replace(/\/+/g, "/")
+    .replace(/^\.\//, "")
+    .replace(/\/$/, "");
 }
 
 function isExcluded(relativePath, exclusions) {
   return exclusions.some(
     (excluded) =>
-      relativePath === excluded || relativePath.startsWith(`${excluded}/`)
+      relativePath === excluded || relativePath.startsWith(`${excluded}/`),
   );
 }
 
@@ -179,7 +179,7 @@ function walkFiles(absoluteDir, relativeDir, exclusions) {
       files.push({
         rel: childRel,
         name: entry.name,
-        href: encodePath(childRel)
+        href: encodePath(childRel),
       });
     }
   }
@@ -210,7 +210,11 @@ function collectSectionFolders(section) {
       if (isExcluded(relative, exclusions)) continue;
       if (!entry.isDirectory()) continue;
 
-      const files = walkFiles(path.join(absoluteRoot, entry.name), relative, exclusions);
+      const files = walkFiles(
+        path.join(absoluteRoot, entry.name),
+        relative,
+        exclusions,
+      );
       if (files.length === 0) continue;
       folders.push({ rel: relative, title: entry.name, files });
     }
@@ -220,7 +224,7 @@ function collectSectionFolders(section) {
       .map((entry) => ({
         rel: `${root}/${entry.name}`,
         name: entry.name,
-        href: encodePath(`${root}/${entry.name}`)
+        href: encodePath(`${root}/${entry.name}`),
       }))
       .filter((file) => !isExcluded(file.rel, exclusions))
       .sort((a, b) => naturalSort(a.rel, b.rel));
@@ -230,7 +234,7 @@ function collectSectionFolders(section) {
         rel: root,
         title: ROOT_FOLDER_TITLES[root] || path.posix.basename(root),
         files: rootFiles,
-        rootGroup: true
+        rootGroup: true,
       });
     }
   }
@@ -240,13 +244,13 @@ function collectSectionFolders(section) {
 
 function sectionRange(html, id) {
   const pattern = new RegExp(
-    `<section\\b[^>]*\\bid\\s*=\\s*["']${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`,
-    'i'
+    `<section\\b[^>]*\\bid\\s*=\\s*["']${id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'][^>]*>`,
+    "i",
   );
   const match = pattern.exec(html);
   if (!match) return null;
 
-  const end = html.indexOf('</section>', match.index);
+  const end = html.indexOf("</section>", match.index);
   if (end === -1) return null;
 
   return { start: match.index, end };
@@ -259,7 +263,7 @@ function collectDetails(html) {
   let match;
 
   while ((match = pattern.exec(html)) !== null) {
-    const isClosing = match[0][1] === '/';
+    const isClosing = match[0][1] === "/";
 
     if (!isClosing) {
       const node = {
@@ -267,7 +271,7 @@ function collectDetails(html) {
         openEnd: pattern.lastIndex,
         end: -1,
         closeEnd: -1,
-        children: []
+        children: [],
       };
       if (stack.length > 0) stack[stack.length - 1].children.push(node);
       stack.push(node);
@@ -285,23 +289,23 @@ function collectDetails(html) {
 }
 
 function stripTags(value) {
-  return decodeEntities(String(value).replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
+  return decodeEntities(String(value).replace(/<[^>]*>/g, " "))
+    .replace(/\s+/g, " ")
     .trim();
 }
 
 function normalizeTitle(value) {
   return stripTags(value)
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '');
+    .replace(/[^a-z0-9]+/g, "");
 }
 
 function localPathFromHref(rawHref) {
   const href = decodeEntities(rawHref).trim();
-  if (!href) return '';
-  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return '';
+  if (!href) return "";
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) return "";
 
-  let cleaned = href.split('#')[0].split('?')[0];
+  let cleaned = href.split("#")[0].split("?")[0];
   try {
     cleaned = decodeURIComponent(cleaned);
   } catch (error) {
@@ -309,15 +313,16 @@ function localPathFromHref(rawHref) {
   }
 
   cleaned = normalizePath(cleaned);
-  if (!cleaned || cleaned === '.' || cleaned.startsWith('../')) return '';
+  if (!cleaned || cleaned === "." || cleaned.startsWith("../")) return "";
   return cleaned;
 }
 
 function fileExists(relativePath) {
-  const cleaned = normalizePath(relativePath).replace(/^\/+/, '');
+  const cleaned = normalizePath(relativePath).replace(/^\/+/, "");
   if (!cleaned) return false;
   const absolute = path.resolve(ROOT, cleaned);
-  if (absolute !== ROOT && !absolute.startsWith(`${ROOT}${path.sep}`)) return false;
+  if (absolute !== ROOT && !absolute.startsWith(`${ROOT}${path.sep}`))
+    return false;
   return fs.existsSync(absolute) && fs.statSync(absolute).isFile();
 }
 
@@ -329,14 +334,17 @@ function removeStaleLinks(html) {
   const details = collectDetails(html);
   if (details.length === 0) return { html, removed: 0 };
 
-  const ranges = details.map((node) => ({ start: node.start, end: node.closeEnd }));
+  const ranges = details.map((node) => ({
+    start: node.start,
+    end: node.closeEnd,
+  }));
   const listItemPattern = /<li\b[^>]*>[\s\S]*?<\/li\s*>/gi;
   const removals = [];
   let match;
 
   while ((match = listItemPattern.exec(html)) !== null) {
     const insideDetails = ranges.some(
-      (range) => match.index >= range.start && match.index < range.end
+      (range) => match.index >= range.start && match.index < range.end,
     );
     if (!insideDetails) continue;
 
@@ -344,21 +352,31 @@ function removeStaleLinks(html) {
     if (/<details\b/i.test(body)) continue;
 
     const anchors = [
-      ...body.matchAll(/<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)
+      ...body.matchAll(
+        /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+      ),
     ];
     const locals = anchors
-      .map((anchor) => localPathFromHref(anchor[1] ?? anchor[2] ?? anchor[3] ?? ''))
+      .map((anchor) =>
+        localPathFromHref(anchor[1] ?? anchor[2] ?? anchor[3] ?? ""),
+      )
       .filter(Boolean);
     if (locals.length === 0) continue;
 
     const hasExternalLink = anchors.some((anchor) => {
-      const href = decodeEntities(anchor[1] ?? anchor[2] ?? anchor[3] ?? '').trim();
+      const href = decodeEntities(
+        anchor[1] ?? anchor[2] ?? anchor[3] ?? "",
+      ).trim();
       return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
     });
     if (hasExternalLink) continue;
 
     if (locals.every((relativePath) => !fileExists(relativePath))) {
-      removals.push({ start: match.index, end: listItemPattern.lastIndex, text: '' });
+      removals.push({
+        start: match.index,
+        end: listItemPattern.lastIndex,
+        text: "",
+      });
     }
   }
 
@@ -370,7 +388,10 @@ function removeStaleLinks(html) {
   let lastStart = Infinity;
   for (const removal of removals) {
     if (removal.end > lastStart) continue;
-    cleaned = cleaned.slice(0, removal.start) + removal.text + cleaned.slice(removal.end);
+    cleaned =
+      cleaned.slice(0, removal.start) +
+      removal.text +
+      cleaned.slice(removal.end);
     lastStart = removal.start;
     removed += 1;
   }
@@ -387,28 +408,29 @@ function describeDetails(html, node, section) {
   const childRanges = node.children
     .map((child) => ({
       start: child.start - innerStart,
-      end: child.closeEnd - innerStart
+      end: child.closeEnd - innerStart,
     }))
     .sort((a, b) => a.start - b.start);
 
   // Blank out nested details so only this folder's own links are considered.
-  let masked = '';
+  let masked = "";
   let cursor = 0;
   for (const range of childRanges) {
     masked += inner.slice(cursor, range.start);
-    masked += ' '.repeat(Math.max(0, range.end - range.start));
+    masked += " ".repeat(Math.max(0, range.end - range.start));
     cursor = range.end;
   }
   masked += inner.slice(cursor);
 
   const summaryMatch = /<summary\b[^>]*>([\s\S]*?)<\/summary>/i.exec(inner);
-  const summary = summaryMatch ? stripTags(summaryMatch[1]) : '';
+  const summary = summaryMatch ? stripTags(summaryMatch[1]) : "";
 
   const anchors = [];
-  const anchorPattern = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
+  const anchorPattern =
+    /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
   let anchorMatch;
   while ((anchorMatch = anchorPattern.exec(masked)) !== null) {
-    const rawHref = anchorMatch[1] ?? anchorMatch[2] ?? anchorMatch[3] ?? '';
+    const rawHref = anchorMatch[1] ?? anchorMatch[2] ?? anchorMatch[3] ?? "";
     const rel = localPathFromHref(rawHref);
     if (rel) anchors.push(rel);
   }
@@ -419,7 +441,7 @@ function describeDetails(html, node, section) {
   let depth = 0;
   let tagMatch;
   while ((tagMatch = tagPattern.exec(masked)) !== null) {
-    if (tagMatch[0][1] !== '/') {
+    if (tagMatch[0][1] !== "/") {
       depth += 1;
     } else if (depth > 0) {
       depth -= 1;
@@ -433,7 +455,7 @@ function describeDetails(html, node, section) {
   const dirs = new Set(
     anchors
       .map((rel) => path.posix.dirname(rel))
-      .filter((dir) => dir && dir !== '.')
+      .filter((dir) => dir && dir !== "."),
   );
 
   return {
@@ -443,7 +465,7 @@ function describeDetails(html, node, section) {
     summaryKey: normalizeTitle(summary),
     anchors: new Set(anchors),
     dirs,
-    olClose
+    olClose,
   };
 }
 
@@ -462,7 +484,9 @@ function scoreMatch(info, folder) {
 
   if (folder.rootGroup) return score;
 
-  const aliasKey = FOLDER_ALIASES[rel] ? normalizeTitle(FOLDER_ALIASES[rel]) : '';
+  const aliasKey = FOLDER_ALIASES[rel]
+    ? normalizeTitle(FOLDER_ALIASES[rel])
+    : "";
   if (aliasKey && info.summaryKey === aliasKey) score = Math.max(score, 80);
 
   const folderKey = normalizeTitle(path.posix.basename(rel));
@@ -470,7 +494,8 @@ function scoreMatch(info, folder) {
     if (info.summaryKey === folderKey) score = Math.max(score, 40);
     else if (
       folderKey.length > 3 &&
-      (info.summaryKey.includes(folderKey) || folderKey.includes(info.summaryKey))
+      (info.summaryKey.includes(folderKey) ||
+        folderKey.includes(info.summaryKey))
     ) {
       score = Math.max(score, 20);
     }
@@ -481,7 +506,7 @@ function scoreMatch(info, folder) {
 
 function renderFileLink(file, indent) {
   return `${indent}<li><a href="${escapeHtml(file.href)}" target="_blank">${escapeHtml(
-    file.name
+    file.name,
   )}</a></li>`;
 }
 
@@ -495,7 +520,7 @@ function renderDetails(folder, indent) {
   }
   lines.push(`${indent}  </ol>`);
   lines.push(`${indent}</details>`);
-  return lines.join('\n');
+  return lines.join("\n");
 }
 
 function run() {
@@ -504,17 +529,17 @@ function run() {
     process.exit(1);
   }
 
-  let html = fs.readFileSync(INDEX_FILE, 'utf8');
+  let html = fs.readFileSync(INDEX_FILE, "utf8");
 
   // Remove everything generated by a previous run, including its markers.
   const markerPattern = new RegExp(
-    `[ \\t]*${START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${END.replace(
+    `[ \\t]*${START.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]*?${END.replace(
       /[.*+?^${}()|[\]\\]/g,
-      '\\$&'
+      "\\$&",
     )}[ \\t]*\\r?\\n?`,
-    'g'
+    "g",
   );
-  html = html.replace(markerPattern, '');
+  html = html.replace(markerPattern, "");
 
   const stale = removeStaleLinks(html);
   html = stale.html;
@@ -547,21 +572,27 @@ function run() {
     for (const folder of folders) {
       const candidates = sectionDetails
         .map((info) => ({ info, score: scoreMatch(info, folder) }))
-        .filter((candidate) => candidate.score > 0 && candidate.info.olClose !== -1)
-        .sort((a, b) => b.score - a.score || a.info.node.start - b.info.node.start);
+        .filter(
+          (candidate) => candidate.score > 0 && candidate.info.olClose !== -1,
+        )
+        .sort(
+          (a, b) => b.score - a.score || a.info.node.start - b.info.node.start,
+        );
 
       const match = candidates[0] ? candidates[0].info : null;
 
       if (match) {
-        const missing = folder.files.filter((file) => !match.anchors.has(file.rel));
+        const missing = folder.files.filter(
+          (file) => !match.anchors.has(file.rel),
+        );
         if (missing.length === 0) continue;
 
         const block = [
           START,
-          ...missing.map((file) => renderFileLink(file, '\t')),
+          ...missing.map((file) => renderFileLink(file, "\t")),
           END,
-          ''
-        ].join('\n');
+          "",
+        ].join("\n");
 
         insertions.push({ pos: match.olClose, text: block });
         addedFiles += missing.length;
@@ -569,7 +600,9 @@ function run() {
       } else {
         // No hand-written folder matches this directory. Only add files that
         // are not already linked anywhere else in this section.
-        const missing = folder.files.filter((file) => !sectionLinked.has(file.rel));
+        const missing = folder.files.filter(
+          (file) => !sectionLinked.has(file.rel),
+        );
         if (missing.length === 0) continue;
 
         newFolders.push({ ...folder, files: missing });
@@ -580,10 +613,10 @@ function run() {
 
     const sectionBlock = [
       START,
-      ...newFolders.map((folder) => renderDetails(folder, '\t')),
+      ...newFolders.map((folder) => renderDetails(folder, "\t")),
       END,
-      ''
-    ].join('\n');
+      "",
+    ].join("\n");
 
     insertions.push({ pos: range.end, text: sectionBlock });
     addedFolders += newFolders.length;
@@ -592,12 +625,13 @@ function run() {
   // Apply from the bottom up so earlier offsets stay valid.
   insertions.sort((a, b) => b.pos - a.pos);
   for (const insertion of insertions) {
-    html = html.slice(0, insertion.pos) + insertion.text + html.slice(insertion.pos);
+    html =
+      html.slice(0, insertion.pos) + insertion.text + html.slice(insertion.pos);
   }
 
-  fs.writeFileSync(INDEX_FILE, html, 'utf8');
+  fs.writeFileSync(INDEX_FILE, html, "utf8");
   console.log(
-    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${SECTIONS.length} section(s); removed ${stale.removed} stale link(s).`
+    `Indexed ${addedFiles} file(s) in ${addedFolders} new folder(s) across ${SECTIONS.length} section(s); removed ${stale.removed} stale link(s).`,
   );
 }
 
