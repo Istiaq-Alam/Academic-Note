@@ -503,11 +503,20 @@ function siblingBounds(html, node) {
 
   if (liOpen > liClose) {
     const closeEnd = html.indexOf("</li>", node.closeEnd);
-    return {
-      start: liOpen,
-      end: closeEnd === -1 ? node.closeEnd : closeEnd + "</li>".length,
-      wrap: "li",
-    };
+    // A <li> only counts as this tile's wrapper when it holds nothing else.
+    // A hand-written <li> can enclose several folder tiles, and treating it
+    // as one tile would make sorting copy or drop the others.
+    const onlyThisTile =
+      closeEnd !== -1 &&
+      /^<li\b[^>]*>\s*$/i.test(html.slice(liOpen, node.start)) &&
+      html.slice(node.closeEnd, closeEnd).trim() === "";
+    if (onlyThisTile) {
+      return {
+        start: liOpen,
+        end: closeEnd + "</li>".length,
+        wrap: "li",
+      };
+    }
   }
 
   return { start: node.start, end: node.closeEnd, wrap: null };
