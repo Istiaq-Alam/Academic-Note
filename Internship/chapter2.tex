@@ -1,6 +1,129 @@
 % ------------------------------------------------------------------------------
-% Chapter 2
+% Chapter 2 - The Organization
 % ------------------------------------------------------------------------------
-\chapter{Another Chapter Heading} % enter the name of the chapter here
-\label{cha:chapter 2 label} % enter the chapter label here (for cross referencing)
-Create as many chapters as you need.
+\chapter{The Organization}
+\label{cha:organization}
+
+% Company logo: save the file as Images/variation_logo.png (or .jpg/.jpeg/.pdf)
+% and it appears here automatically on the next build. Nothing else needs editing.
+\newif\ifvclogo
+\IfFileExists{Images/variation_logo.png}{\vclogotrue}{}
+\IfFileExists{Images/variation_logo.jpg}{\vclogotrue}{}
+\IfFileExists{Images/variation_logo.jpeg}{\vclogotrue}{}
+\IfFileExists{Images/variation_logo.pdf}{\vclogotrue}{}
+\ifvclogo
+	\begin{figure}[htbp]
+		\begin{center}
+			\includegraphics[width=0.4\textwidth]{Images/variation_logo}
+			\caption{Corporate logo of Variation Communications Ltd}
+			\label{fig:vc-logo}
+		\end{center}
+	\end{figure}
+\fi
+
+\section{Introduction of the Organization}
+\label{sec:organization-intro}
+
+Variation Communications Ltd.\ is a dynamic information technology and software
+development company in Bangladesh that delivers innovative and customised digital
+solutions. The company builds software around the way a particular business works
+rather than selling a fixed product catalogue, and it provides customised software,
+web and digital business solutions to clients in both the private and the public
+sector. Its head office is in Banani, Dhaka-1213, Bangladesh~\cite{variationbd}.
+
+The company motto is \emph{``Innovation with Variation''}. The phrase captures the
+way the firm works: the technology may be standard, but the solution is varied to
+fit the client. A registrar's office, a retail chain and a corporate HR department
+do not receive the same system with a different logo; they receive systems built
+around their own processes.
+
+\section{History of the Organization}
+\label{sec:organization-history}
+
+Variation Communications Ltd.\ was established in 2016. Over the following years it
+grew from a provider of websites and web applications into a company that supplies
+complete business systems, including enterprise resource planning (ERP), point of
+sale (POS) and human resource management (HRM) software, together with the digital
+marketing that supports them. The company now works on long-running products, such
+as \emph{Cash Counter POS} and \emph{Variation HRM}, as well as on projects built
+for a single client.
+
+This mix of product work and client work is what made the company a useful place to
+learn: a product has users who depend on it after release, and a client project has
+a deadline and an acceptance meeting, and an intern sees both.
+
+\section{Products and Services}
+\label{sec:products-and-services}
+
+The company's principal products and services are:
+
+\begin{itemize}
+	\item \textbf{Custom software development.} Information systems designed around
+	      the processes of a specific organization, where an off-the-shelf package
+	      would force the organization to change the way it works.
+	\item \textbf{Enterprise resource planning (ERP).} A single system connecting the
+	      departments of a business---accounts, inventory, sales, procurement---so
+	      that they share one set of records.
+	\item \textbf{Point of sale (POS).} Retail software marketed as \emph{Cash
+	      Counter POS}, covering billing, stock and daily sales reporting at the
+	      counter.
+	\item \textbf{Human resource management.} The \emph{Variation HRM} product, which
+	      handles employee records, attendance, leave and payroll-related reporting.
+	\item \textbf{E-commerce and web development.} Corporate websites, online
+	      storefronts and the web applications that support them.
+	\item \textbf{Mobile application development.} Companion applications for the
+	      systems above, so that staff and customers are not tied to a desktop.
+	\item \textbf{Digital marketing.} Campaign and content services that help clients
+	      reach users once the software is delivered.
+\end{itemize}
+
+Figure~\ref{fig:dms-responsive} and Figure~\ref{fig:dms-landing} show one of
+these systems in use: the Digital Marriage System, the platform described in
+Chapter~\ref{cha:activities}, as it appears on three screen sizes and on its
+public landing page.
+
+\begin{figure}[htbp]
+	\begin{center}
+		\includegraphics[width=0.88\textwidth]{Images/dms_responsive}
+		\caption{Digital Marriage System on desktop, tablet and mobile: one
+		         responsive interface rather than a separate application for each
+		         device}
+		\label{fig:dms-responsive}
+	\end{center}
+\end{figure}
+
+\begin{figure}[htbp]
+	\begin{center}
+		\includegraphics[width=0.86\textwidth]{Images/dms_landing}
+		\caption{Landing page of the Digital Marriage System: public entry points to
+		         verification and to the marriage authority and married-person
+		         panels}
+		\label{fig:dms-landing}
+	\end{center}
+\end{figure}
+
+% Flush the two product figures before the next section, so that they share a
+% clean page and the running header still names Section 2.3.
+\clearpage
+
+\section{Goals of the Organization}
+\label{sec:organization-goals}
+
+Three goals recur in the way the company describes its work, and they shaped the
+expectations placed on an intern as well:
+
+\begin{description}
+	\item[Tailored innovation] Custom software is written for the way a particular
+	      business actually operates.
+	\item[Workflow automation] Manual, paper-based or spreadsheet-driven processes are
+	      replaced by digital systems, so that the same work is done faster and with
+	      fewer errors.
+	\item[Client excellence] Delivery is judged by whether the client can rely on the
+	      system after handover, not only on the day it is demonstrated.
+\end{description}
+
+These goals are not abstract. The Digital Marriage System described in
+Chapter~\ref{cha:activities} exists precisely because a paper-based registration
+process needed to become verifiable; the attendance bridge exists because records
+that sit on a device until someone collects them are late, and late data produces
+wrong payroll.

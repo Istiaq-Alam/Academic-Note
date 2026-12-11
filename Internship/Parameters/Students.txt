@@ -1,4 +1,1 @@
-%Put your name and student id here
-% One name per line, follow the name with the student number, 
-% separated by a comma (,)
-Student Name, 201414099
+Md. Istiak Alam, 0692230005101005

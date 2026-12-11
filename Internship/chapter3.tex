@@ -1,0 +1,114 @@
+% ------------------------------------------------------------------------------
+% Chapter 3 - Tools and Technologies
+% ------------------------------------------------------------------------------
+\chapter{Tools and Technologies}
+\label{cha:tools}
+
+The stack used during the internship was deliberately compact: a browser front end
+written in HTML5 and SCSS on top of Bootstrap 5, and a Node.js backend that used
+Cloudflare's serverless data and storage services. The sections below describe each
+tool and the part it played.
+
+\section{HTML5}
+\label{sec:html5}
+
+HTML5 was used to structure every page of the web application. Beyond the visible
+content, the semantic elements---\texttt{header}, \texttt{nav}, \texttt{main},
+\texttt{section}, \texttt{form}---were used so that a page has a meaningful
+document outline, which matters for accessibility, for printing and for the search
+engines that index a public service such as the marriage verification portal. Forms
+in HTML5 also carry client-side validation attributes, which catch an empty or
+malformed field before a request is sent to the server.
+
+\section{CSS3 and SCSS}
+\label{sec:css3-scss}
+
+CSS3 provided the layout and presentation: the flexbox and grid layouts, the
+typography, and the small transitions that make an interface feel responsive rather
+than abrupt. The stylesheets were written in SCSS rather than plain CSS, because
+SCSS allows variables, nesting and partial files. A colour or spacing value is then
+defined once and reused, and a component's rules live in their own file instead of
+in one long stylesheet, which is what made it practical for several people to work
+on the same interface.
+
+\section{Bootstrap 5}
+\label{sec:bootstrap5}
+
+Bootstrap 5 supplied the responsive grid and the interface components---navigation
+bars, cards, modals, tables and form controls. Using the grid meant that a page
+written for a desktop screen reflows for a tablet and a phone without a second
+version of the markup, which was a requirement of the marriage platform: a
+certificate is most often checked at a counter with a phone in hand. Bootstrap's
+components also gave the application a consistent look without designing each
+control from scratch.
+
+\section{Node.js}
+\label{sec:nodejs}
+
+Node.js was the server-side runtime for the backend services. Its asynchronous,
+event-driven model suits the kind of work these services do, which is handling many
+simultaneous connections that are mostly waiting: a browser asking for a record, a
+terminal pushing an attendance punch, a dashboard listening for updates. The same
+runtime was used both for the web application's backend and for the attendance
+bridge, so the bridge could reuse the team's conventions for configuration, logging
+and error handling. The package ecosystem provided the small libraries needed for
+the HTTP server, the WebSocket channel and the database client.
+
+\section{Cloudflare D1 and R2}
+\label{sec:cloudflare}
+
+Cloudflare D1 is a serverless SQL database, and it was used to store the
+application's records---marriage records, authority accounts and the reference data
+needed to verify a certificate. R2 is object storage, and it was used for uploaded
+files such as scanned documents and images. Both services are managed, which meant
+that no database server had to be installed or administered; the application
+connected with credentials and the provider handled availability and backup. This
+kept the operational load small enough for a small team.
+
+\section{Git and GitHub}
+\label{sec:git-github}
+
+Git was used for version control on every project, with GitHub hosting the shared
+repositories. Each change was committed on a branch with a message describing the
+intent, reviewed, and then merged. Version control made it possible to see why a
+piece of code looked the way it did, to recover from a change that broke a feature,
+and to work in parallel on separate modules without overwriting each other. For an
+intern it also provided a record of contribution, because the commits show what was
+actually built and when.
+
+\section{Visual Studio Code}
+\label{sec:vscode}
+
+Visual Studio Code was the editor used throughout. Its integrated terminal, source
+control panel, debugging support for Node.js, and extensions for SCSS and for
+browsers made it possible to edit, run, inspect and debug without leaving one
+window. The editor's search across the workspace was used constantly to trace where
+a field or a function was referenced before changing it.
+
+\section{Summary}
+\label{sec:tools-summary}
+
+Table~\ref{tab:technologies} summarises the technologies and the role each one
+played.
+
+\begin{table}[H]
+	\caption{Technologies used during the internship and their role in the projects}
+	\label{tab:technologies}
+	\begin{center}
+		\begin{tabular}{ll}
+			\toprule
+			Technology & Role \\
+			\midrule
+			HTML5          & Semantic structure of the web pages and forms \\
+			CSS3           & Layout, typography and visual styling \\
+			SCSS           & Modular stylesheets with variables and nesting \\
+			Bootstrap 5    & Responsive grid and interface components \\
+			Node.js        & Server-side runtime for the attendance bridge and build tooling \\
+			Cloudflare D1  & Serverless SQL database for application records \\
+			Cloudflare R2  & Object storage for uploaded files \\
+			Git and GitHub & Version control and team collaboration \\
+			Visual Studio Code & Source code editor and debugging environment \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+\end{table}

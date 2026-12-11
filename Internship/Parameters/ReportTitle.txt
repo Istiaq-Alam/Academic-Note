@@ -1,3 +1,1 @@
-Title of Your Internship Report We Tested a Very Very Long Title to See What Happens
-in This Case Then We Made it Longer and We Can Make It Even Longer Than
-Longer
+Internship Report on Software Development

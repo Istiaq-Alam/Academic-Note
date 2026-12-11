@@ -1,159 +1,94 @@
 % ------------------------------------------------------------------------------
-% Chapter 1
-% Delete this content and replace with your own
+% Chapter 1 - Introduction
 % ------------------------------------------------------------------------------
-\chapter{Chapter Heading} % enter the name of the chapter here
-\label{cha:chapter label} % enter the chapter label here (for cross referencing)
+\chapter{Introduction}
+\label{cha:introduction}
 
-Divide your works in individual chapters and write them in detail.
+\section{Background of the Study}
+\label{sec:background}
 
-\section{Section Heading} % enter the name of the section here
-\label{sec:section label} % enter the section label here (for cross referencing)
-You can create as many sections as you want
+The Bachelor of Science (B.Sc.) programme in Computer Science and Engineering at
+Notre Dame University Bangladesh (NDUB) requires every student to complete an
+industrial attachment before graduation. The purpose of this attachment is to place a student inside a
+working software organisation for a few months, so that the theory learned in the
+classroom---programming, databases, computer networks and software
+engineering---has to be applied to requirements set by real clients, under real
+deadlines, and inside a codebase that other people also maintain.
 
- 
-\subsection{Subsection Heading} %enter the name of the subsection here
-\label{sec:subsection label} % enter the subsection label here (for cross referencing)
-This is a subsection part.
+This report describes such an attachment, completed at \textbf{Variation
+Communications Ltd.}, a software development company based in Banani, Dhaka. The
+internship lasted three months, from 1 September 2026 to 1 December 2026, and the
+position held was \emph{Software Development Intern}. The main project assigned
+during the period was the \emph{Digital Marriage System}, a national platform for
+digital marriage records. A second assignment was the \emph{ZKTeco F18 Real-Time
+Attendance Bridge}, a service that connects a standalone biometric attendance
+terminal to a web-based human resource (HR) system.
 
-\subsection{Some maths}
+\section{Origin of the Report}
+\label{sec:origin}
 
-% ------------------------------------------------------------------------------
-% Math mode examples
-% ------------------------------------------------------------------------------
+This report has been prepared as a partial fulfilment of the requirements for the
+degree of B.Sc.\ in Computer Science and Engineering at NDUB, under the academic
+supervision of Nafisa Tabassum, Lecturer, Department of Computer Science and
+Engineering. The material in it is drawn from the work actually carried out at
+Variation Communications Ltd.\ during the three-month attachment, and from the
+documentation and demonstrations prepared for the company at the end of it.
 
-\LaTeX\ is very good at presenting mathematics.
+The report is intended for an academic reader: it explains the organization, the
+technologies used and the projects completed, and it records what was learned. It
+does not reproduce client data or internal company documents, in accordance with
+the confidentiality expected by the organization.
 
-Inline equation :
-$ax^2 + bx + c = 0$ % note use of single $ signs
+\section{Scope of the Study}
+\label{sec:scope}
 
-Display equation:
-$$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$ % note use of double $$ signs
+The report covers the internship period only. Within that period it concentrates on
+two pieces of software: the Digital Marriage System, which formed the main body of
+the work, and the ZKTeco F18 attendance bridge, which required a smaller but more
+specialised effort in backend and hardware integration.
 
-Numbered equation:
-\begin{align}
-	\label{eq:equation label} % enter the equation label here (for cross referencing)
-	\frac{\partial}{\partial t} U + \nabla \cdot F = 0
-\end{align}
+The report describes the technologies employed, the modules built and the problems
+solved. It does not attempt to document the internal business processes of the
+company, the commercial terms of its contracts, or the personal data held by the
+systems. Where a system's behaviour is described, the description is of the part
+that the intern worked on rather than of the entire product.
 
-Aligned equation (not how equals signs line up):
-\begin{align}
-	\notag % means the current line will not be numbered
-	\label{eq:dot product}
-	\textbf{a} \cdot \textbf{b} &= \sum_{i=1}^n a_ib_i \\
-	&= a_1b_1 + a_2b_2 + \cdots + a_nb_n; % the & is used as the alignment guide
-\end{align}
+\section{Objectives of the Report}
+\label{sec:objectives}
 
-Aligned equation with no numbers:
-\begin{align*} % note use of *
-	\label{eq:dot product}
-	\textbf{a} \cdot \textbf{b} &= \sum_{i=1}^n a_ib_i \\
-	&= a_1b_1 + a_2b_2 + \cdots + a_nb_n;
-\end{align*}
+The objectives of this report are:
 
-\subsection{Theorems, proofs, definitions and examples}
-
-% ------------------------------------------------------------------------------
-% Theorems, proofs, definitions and examples
-% ------------------------------------------------------------------------------
-\begin{theorem}[Fermat's last theorem]
-No three positive integers $a$, $b$, and $c$ satisfy the equation $a^n + b^n = c^n$ for any integer value of n greater than 2.
-\end{theorem}
-
-\begin{proof}
-Left as an exercise for the reader.
-\end{proof}
-
-\begin{definition}
-The intersection of two sets $A$ and $B$, denoted by $A \cap B$, is the set of all objects that are members of both the sets $A$ and $B$.
-\end{definition}
-
-\begin{example}
-Given the two sets $A = \{x:x\in \mathbb{N}, x < 5\}$ and $B = \{x:x \in \mathbb{N}, x \text{ is even}\}$ then $A \cap B = \{2, 4\}$.
-\end{example}
-
-
-\section{Figures and tables}
-
-% ------------------------------------------------------------------------------
-% Figure example
-% ------------------------------------------------------------------------------
-\begin{figure}[H]
-	\begin{center}
-		\includegraphics[width = 0.6\textwidth]{Images/mandelbrot} % enter the filename here
-		\caption{This is a figure caption, note how it appears underneath the figure.} % enter the figure caption here
-		\label{fig:figure label} % enter the figure label here (for cross referencing)
-	\end{center}
-\end{figure}
-
-% ------------------------------------------------------------------------------
-% Table example
-% ------------------------------------------------------------------------------
-\begin{table}[H]
-	\caption{This is a table caption, not how it appears above the table.}
-	\label{tab:table label} % enter the table label here (for cross referencing)
-	\begin{center}
-		\begin{tabular}{lcr} % three columns aligned left, centre and right respectively
-			\toprule % thick horizontal line at the top of the table
-			first column & second column & third column \\
-			\midrule % single horizontal line separating the column headings
-			This & This & This \\
-			column & column & column \\
-			is left & is centrally & is right \\
-			aligned & aligned & aligned \\
-			\bottomrule % thick horizontal line at the bottom of the table
-		\end{tabular}
-	\end{center}
-\end{table}
-
-\subsection{Program code}
-
-% ------------------------------------------------------------------------------
-% Code listing example
-% ------------------------------------------------------------------------------
-\begin{lstlisting}[style=matlabcode,
-    caption = A MATLAB function to compute the first $n$ numbers of the Fibonacci series,
-    label = mat:fibonacci
-    ]
-function y = fibonacci(n)
-
-% This function calculates the first n terms in the Fibonacci series
-
-y(1) = 0;
-y(2) = 1;
-
-for i = 3 : n
-    y(i) = y(i-2) + y(i-1)
-end
-
-end
-\end{lstlisting}
-
-% ------------------------------------------------------------------------------
-% Referencing examples
-% ------------------------------------------------------------------------------
-\section{Referencing}
-References can be cited so that the author names(s) are a part of the sentence, e.g., \cite{stroud:2013}, \cite{harten:1983}
-
-Alternatively, references can be cited so that the author names appear in the brackets (for when the name of the author is not relevant to the sentence), e.g., \cite{stroud:2013},  \cite{harten:1983}.
-
-Cross referencing is easily done by using the label of the item you are referencing to (see source code for details).
-\begin{itemize}
-	\item Chapter~\ref{cha:chapter label}
-	\item Section~\ref{sec:section label}
-	\item Equation~(\ref{eq:equation label})
-	\item Table~\ref{tab:table label}
-	\item Figure~\ref{fig:figure label}
-	\item Page~\pageref{eq:equation label}
-\end{itemize}
-
-Above is an example of a bulleted list. You can also create numbered lists:
 \begin{enumerate}
-	\item First list item
-	\item Second list item
-	\begin{enumerate}
-		\item First sub list item
-		\item Second sub list item
-	\end{enumerate}
-	\item Third list item
+	\item to present the organization where the internship was carried out, and the
+	      context in which its software is built;
+	\item to describe the technologies used during the internship and the role each
+	      one played in the projects;
+	\item to document the two projects in enough detail that the work can be
+	      understood by someone who was not present;
+	\item to record the technical challenges encountered and the solutions adopted;
+	\item to state the skills and professional habits acquired, and to assess how
+	      far the objectives of the attachment were met;
+	\item to offer recommendations for the systems worked on and for future interns.
 \end{enumerate}
+
+\section{Book Organization}
+\label{sec:book-organization}
+
+The remainder of the report is organized as follows:
+
+\begin{itemize}
+	\item \textbf{Chapter~\ref{cha:organization}} presents Variation Communications
+	      Ltd.: its history, its products and services, and the goals that shape its
+	      work.
+	\item \textbf{Chapter~\ref{cha:tools}} describes the tools and technologies used
+	      during the internship, from HTML5 and SCSS on the client side to Node.js and
+	      Cloudflare's serverless services on the server side.
+	\item \textbf{Chapter~\ref{cha:activities}} describes the internship activities:
+	      the working environment, the assigned responsibilities, and the two
+	      projects in detail.
+	\item \textbf{Chapter~\ref{cha:outcomes}} discusses the technical and soft skills
+	      acquired, the challenges faced, the learning outcomes and the career
+	      opportunities that followed.
+	\item \textbf{Chapter~\ref{cha:conclusion}} concludes the report and offers
+	      recommendations.
+\end{itemize}

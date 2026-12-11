@@ -1,0 +1,70 @@
+% ------------------------------------------------------------------------------
+% Chapter 6 - Conclusion and Recommendations
+% ------------------------------------------------------------------------------
+\chapter{Conclusion and Recommendations}
+\label{cha:conclusion}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This report has described a three-month internship at Variation Communications
+Ltd., carried out as the industrial attachment of the B.Sc.\ in Computer Science and
+Engineering programme at Notre Dame University Bangladesh. The attachment ran from
+1 September 2026 to 1 December 2026, and the position held was Software Development
+Intern.
+
+The work was concentrated on two software projects. The Digital Marriage System, a
+platform for secure, verified and accessible digital marriage records, provided most
+of the front-end and back-end work: responsive interfaces built with HTML5, SCSS and
+Bootstrap 5, backend services in Node.js, records in Cloudflare D1 and files in
+Cloudflare R2, and a verification flow that lets a marriage be checked by
+certificate number, identity number or QR code while keeping the authority panel
+restricted. The ZKTeco F18 Real-Time Attendance Bridge addressed a different problem:
+a standalone fingerprint terminal whose records only reached the HR system when
+someone collected them. The bridge has the device push each punch to a Node.js
+service, which parses the record, publishes it over a WebSocket, forwards it to the
+HR API, and shows it on a live dashboard---turning attendance that was late, manual
+and invisible into data that is immediate and auditable.
+
+The objectives set out at the beginning of the report were met. The intern applied
+web development and database knowledge to production systems, worked through the
+full cycle from requirement to delivery, learned the team's version-control and
+coding standards, and acquired skills that the classroom does not teach, principally
+the integration of a hardware device with a web backend. The attachment also
+demonstrated why professional conduct matters: the systems handle personal records,
+so confidentiality and traceability were part of the work rather than an
+afterthought.
+
+The clearest measure of the internship is the outcome it led to. On the strength of
+the work described in this report, Variation Communications Ltd. offered the intern a
+full-time position at the end of the attachment, and the offer was accepted. The three
+months were therefore not only a degree requirement but the first step into a
+professional career with the same organisation.
+
+\section{Recommendations}
+\label{sec:recommendations}
+
+The following recommendations arise from the work itself.
+
+\begin{itemize}
+	\item \textbf{For the Digital Marriage System.} The verification module should be
+	      extended so that a certificate whose record has been amended shows its
+	      current status rather than only its existence, and the statistics dashboard
+	      should be exposed to registrars with a restricted view, since the aggregate
+	      figures are produced where the registrations happen.
+	\item \textbf{For the attendance bridge.} The service should keep a persistent
+	      queue of records that the HR API failed to accept, so that a temporary
+	      outage does not require a manual re-send, and it should raise an alert when
+	      a device that was connected stops sending records, since a silent
+	      disconnection is the failure the dashboard was built to expose.
+	\item \textbf{For future interns.} The most useful preparation is a working
+	      knowledge of Git and of how a web request travels from browser to database;
+	      the specific frameworks are learned quickly once those are in place. An
+	      intern should also ask early for access to logs and for permission to read
+	      the relevant part of the codebase, because most of the first month is spent
+	      finding out how the existing system works.
+	\item \textbf{For the department.} A short session on professional workflow---code
+	      review, branch discipline, documentation and the handling of confidential
+	      data---would make the transition from coursework to a company codebase
+	      noticeably easier.
+\end{itemize}

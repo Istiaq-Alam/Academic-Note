@@ -2,10 +2,55 @@
 % Appendices
 % --------------------------------------------------
 \appendix
-\chapter{Appendix Chapter}
+\chapter{Sample Attendance Record}
+\label{cha:appendix-record}
 
-\section{Appendix section}
-\blindtext[1]
+The ZKTeco F18 attendance bridge parses each punch into a small record and forwards
+it to the HR attendance API. Listing~\ref{lst:sample-record} shows the fields that
+are extracted from a single fingerprint scan and published over the WebSocket
+channel; the identifiers are those of the development device, and the employee
+number and time are illustrative.
 
-\chapter{Another Appendix Chapter}
-\blindtext[1]
+\begin{lstlisting}[style=matlabcode, caption={Sample record extracted from a fingerprint punch and forwarded to the HR attendance API}, label={lst:sample-record}]
+{
+  "deviceSN":   "CJT33227610247",
+  "employeeID": "1001",
+  "checkType":  "FingerPrint",
+  "checkinTime": "2026-11-12 09:02:41",
+  "status":     "ok"
+}
+\end{lstlisting}
+
+\chapter{Abbreviations}
+\label{cha:abbreviations}
+
+\begin{table}[H]
+	\caption{Abbreviations used in this report}
+	\label{tab:abbreviations}
+	\begin{center}
+		\begin{tabular}{ll}
+			\toprule
+			Abbreviation & Meaning \\
+			\midrule
+			ADMS      & Automatic Data Master Server (attendance push protocol) \\
+			API       & Application Programming Interface \\
+			CSE       & Computer Science and Engineering \\
+			CSS       & Cascading Style Sheets \\
+			D1        & Cloudflare's serverless SQL database \\
+			ERP       & Enterprise Resource Planning \\
+			HR        & Human Resource \\
+			HRM       & Human Resource Management \\
+			HTML      & HyperText Markup Language \\
+			JSON      & JavaScript Object Notation \\
+			NDUB      & Notre Dame University Bangladesh \\
+			POS       & Point of Sale \\
+			QR        & Quick Response (code) \\
+			R2        & Cloudflare's object storage \\
+			SCSS      & Sassy Cascading Style Sheets \\
+			TCP       & Transmission Control Protocol \\
+			UI        & User Interface \\
+			USB       & Universal Serial Bus \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+\end{table}

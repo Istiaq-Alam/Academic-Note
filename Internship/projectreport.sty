@@ -91,8 +91,11 @@
 
 % Read and store student names in DB
 \RequirePackage{datatool}
-\DTLloaddb[noheader]{Students}{Parameters/students.txt}
-\DTLloaddb[noheader]{Supervisor}{Parameters/supervisor.txt}
+% csv-content=no-parse keeps entries such as 16-digit student IDs as literal
+% strings; without it datatool parses them as numbers and TeX halts with
+% "Number too big".
+\DTLloaddb[noheader,csv-content=no-parse]{Students}{Parameters/Students.txt}
+\DTLloaddb[noheader,csv-content=no-parse]{Supervisor}{Parameters/Supervisor.txt}
 % ------------------------------------------------------------------------------
 % my title page
 

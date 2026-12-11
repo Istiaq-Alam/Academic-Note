@@ -1,0 +1,527 @@
+% ------------------------------------------------------------------------------
+% Chapter 4 - Internship Activities
+% ------------------------------------------------------------------------------
+\chapter{Internship Activities}
+\label{cha:activities}
+
+\section{Working Environment and Responsibilities}
+\label{sec:environment}
+
+The work was carried out with the company's development team at the Banani office
+over three months, from 1 September 2026 to 1 December 2026. Tasks were assigned by
+the team, implemented individually, and reviewed before being merged, so a feature
+was rarely finished the first time it appeared to run. Version control was used for
+every project, and the team's coding standard---consistent naming, comments on
+non-obvious logic, and configuration kept separate from code---was applied to all
+work submitted.
+
+The responsibilities assigned at the start of the attachment were:
+
+\begin{itemize}
+	\item \textbf{Web development.} Assisting in the construction of the company's
+	      web applications and carrying out routine maintenance on existing ones.
+	\item \textbf{Testing and debugging.} Supporting the senior developers in coding,
+	      troubleshooting and the resolution of reported issues.
+	\item \textbf{Project execution.} Contributing to the modules of the Digital
+	      Marriage System and to the delivery schedule agreed with the client.
+	\item \textbf{Professional conduct.} Following company policy and the coding
+	      standards adopted by the development team.
+	\item \textbf{Data confidentiality.} Documenting deliverables and protecting
+	      client records, since the systems handled personal and organisational data.
+\end{itemize}
+
+\section{Project 01: Digital Marriage System}
+\label{sec:dms}
+
+\subsection{Project overview}
+\label{sec:dms-overview}
+
+The Digital Marriage System, developed under the name Marriage-System-BD, is a
+multi-religion platform for digital marriage services. It is built around three
+principles: that a marriage record should be \emph{secure}, that it should be
+\emph{verified} before it is relied upon, and that it should be \emph{accessible}
+to the people entitled to see it. The system organises marriage-related services,
+records, verification, documents, certificates and legal information in one place,
+replacing a process in which records exist mainly on paper with one in which the
+same record can be looked up and checked against an authoritative
+source~\cite{dmsbd}.
+
+The platform is organised around three user experiences---the marriage authority
+panel, the married person panel and the public panel---together with a separate
+administration panel used by the company to manage the system. It was developed
+frontend-first: the interface and the workflows were built against realistic mock
+data before the backend and the external services were connected, so that each
+screen could be reviewed and corrected while a change was still cheap. At the end
+of the internship the authority, verification, document and account flows were
+working end to end, while the payment gateway, the SMS gateway and the integration
+with government registries remained planned.
+
+\subsection{Supported marriage systems}
+\label{sec:dms-systems}
+
+The platform does not assume that every religion follows the same marriage
+procedure. Each marriage system has its own authority, prerequisites, documents and
+registration route, and the data model is built around that difference rather than
+around one universal form. Table~\ref{tab:marriage-systems} lists the systems the
+platform covers and the authority responsible for each.
+
+\begin{table}[H]
+	\caption{Marriage systems supported by the platform and their primary authority}
+	\label{tab:marriage-systems}
+	\begin{center}
+		\begin{tabular}{@{}p{0.24\textwidth}p{0.62\textwidth}@{}}
+			\toprule
+			Marriage system & Primary authority or process \\
+			\midrule
+			Muslim          & Kazi or Nikah Registrar \\
+			Hindu           & Applicable Hindu marriage authority, registrar and
+			                  religious officiant \\
+			Christian       & Authorised Christian marriage officiant or registrar \\
+			Buddhist        & Applicable religious or customary authority and the
+			                  legal registration route \\
+			Special marriage & Applicable Marriage Registrar \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+\end{table}
+
+Inside the system the marriage system determines the workflow: the legal and
+religious framework fixes the type of authority, the prerequisites, the required
+documents, the procedure, the registration step and the certificate that is issued.
+A Nikah, for example, is recorded by a Nikah Registrar against Muslim-specific
+requirements and documentation, whereas a Christian marriage is registered through
+the authorised officiant under the applicable procedure. Keeping this chain explicit
+prevents one religious model from being treated as universal.
+
+\subsection{Marriage authority panel}
+\label{sec:dms-authority}
+
+The authority panel is the working area of the marriage authorities: Kazi and Nikah
+Registrars, Hindu marriage authorities and officiants, Christian ministers and
+priests, and the other legally applicable authorities.
+
+\begin{itemize}
+	\item \textbf{Authority account.} An authority registers with identity and office
+	      information, uploads its licence or authorisation and supporting
+	      documents, and waits for approval. Only a verified authority receives the
+	      verified badge that is shown to the public, and the verification status and
+	      the licence file remain under administrative control.
+	\item \textbf{Office profile.} The office can maintain its own details---name,
+	      type, district, upazila, address and telephone number---and a passport-size
+	      photograph, which appears in the public authority directory.
+	\item \textbf{New marriage.} An authority opens a marriage application and records
+	      the bride and groom, verifies their identity, confirms the prerequisites,
+	      attaches the documents, records the witnesses, enters the marriage details
+	      and reviews the application before it becomes a marriage record.
+	\item \textbf{Document verification.} National identity cards, birth
+	      registration certificates, passports, documents of a previous marriage,
+	      divorce and death certificates where applicable, guardian consent and the
+	      authority licence are all handled in the same step.
+	\item \textbf{Nikah Nama and certificate.} The Nikah Nama (Form 1601) is completed
+	      in the panel with the office, bride, groom, dates, solemnizer, witnesses and
+	      dower already filled in from the application, and the marriage cannot be
+	      approved until that form has been generated.
+\end{itemize}
+
+\subsection{Married person panel}
+\label{sec:dms-person}
+
+Once a marriage is recorded, the bride and the groom receive their own accounts. The
+account is not created by the authority: the couple activates it themselves with the
+mobile number that appears on their application, a one-time code sent to that
+number, and a username and password of their own choosing. The authority therefore
+never learns or controls the password of a citizen's account, and a stranger cannot
+activate a record that does not belong to them because the code is only accepted for
+a number registered as the bride or groom of a real application.
+
+The panel gives each person a dashboard with the marriage details, the record, the
+stored documents, the certificate and its verification page, together with the
+history of payments, the profile, the password and the security settings. Copies of
+the certificate and of the Nikah Nama are not downloadable on demand: the couple
+requests a copy and an administrator approves the request before the file is
+released, while the registering office and the administrators can download it
+directly.
+
+\subsection{Public panel}
+\label{sec:dms-public}
+
+The public panel is available to anyone, before registration and without an account.
+It contains the marriage laws and procedures of each marriage system, the government
+notices and circulars on registration and fees, the marriage verification tools, the
+authority finder, a directory of community centres and a marketplace of wedding
+services. Notices are written in Markdown and rendered safely, so an administrator
+can publish a formatted notice without writing HTML. Advertisements submitted for the
+marketplace pass through a moderation step before they appear.
+
+\subsection{Marriage application lifecycle}
+\label{sec:dms-lifecycle}
+
+A marriage passes through a defined sequence of states rather than a single save
+operation, so that the position of an application is always known to the office, the
+couple and the administrator:
+
+\begin{enumerate}
+	\item draft;
+	\item application created;
+	\item documents pending;
+	\item verification;
+	\item eligibility and requirements confirmed;
+	\item marriage scheduled;
+	\item marriage performed;
+	\item registration;
+	\item certificate issued;
+	\item completed.
+\end{enumerate}
+
+The workflow also has exception states, namely correction required, rejected,
+cancelled and suspended, which an authority or an administrator can set when an
+application cannot continue; the applicable legal and religious requirements decide
+which of the states are mandatory for a given marriage system.
+
+\subsection{Digital documents and certificates}
+\label{sec:dms-documents}
+
+The certificate is the document the whole system exists to protect, so it carries its
+own identifiers: the certificate number, the marriage identifier, the marriage
+system, the date of the marriage, the issuing authority, the date of issue, a
+verification code and a QR code. The QR code does not open the private record; it
+leads to the verification page, which confirms that the record exists and matches the
+document without disclosing the personal data behind it.
+
+The two legal documents---the two-page Nikah Nama (Form 1601, legal size) and the
+marriage certificate (A4 landscape, with the registration number, volume, page,
+serial and year entered by the administrator on approval)---are produced as PDFs from
+the same approved designs that are shown on screen. Every file is stored in an object
+store under a folder belonging to its marriage, and the uploaded photographs and
+attachments are moved from the office folder into the marriage folder when the
+application is approved, so one marriage always corresponds to one folder. The kazi
+photograph is the only file served without authentication, because the public
+directory shows it.
+
+\subsection{Security and privacy}
+\label{sec:dms-security}
+
+Marriage records contain some of the most sensitive personal information a citizen
+holds, and the system was built around that fact:
+
+\begin{itemize}
+	\item role-based access control over every page and every file, with the owner,
+	      the registering authority, the couple and the administrator treated as
+	      distinct roles;
+	\item passwords stored as PBKDF2-SHA-256 hashes with a per-user salt and a high
+	      iteration count, never in clear text, and sessions carried in HttpOnly
+	      cookies;
+	\item one-time codes stored only as hashes, because a six-digit code lives for
+	      minutes and does not need a slow hash;
+	\item an audit log of administrative actions, visible to administrators;
+	\item uploads restricted to PDF, JPEG, PNG and WebP with a size limit enforced on
+	      the server as well as in the browser;
+	\item data minimisation in public verification: the status and the validity of a
+	      record are confirmed, while names, national identity numbers and addresses
+	      stay restricted;
+	\item multi-factor authentication for privileged accounts and rate limiting as
+	      planned hardening for the production deployment.
+\end{itemize}
+
+\subsection{Contribution to the project}
+\label{sec:dms-contribution}
+
+Within this project the intern worked on the front end and the back end of the
+assigned modules: building page layouts in HTML5 and SCSS on the Bootstrap 5 grid,
+connecting the interface to the serverless endpoints that run on the application
+platform, storing records in the SQL database and files in the object store, and
+implementing and testing the verification flow from the entry of a search term to the
+display of the result. The multi-step New Marriage form, the authority directory and
+the pages that render the certificate and the Nikah Nama for printing were part of
+the work, as were the responsive adjustments required for tablet and mobile layouts.
+Routine maintenance of the existing pages and the correction of reported defects were
+carried out alongside the new work.
+
+\section{Screenshots of the Digital Marriage System}
+\label{sec:dms-screens}
+
+The screens in this section were captured from the working build at desktop width
+during acceptance testing. Each one is a module the intern built or maintained, and
+together they follow the path a visitor takes: from the landing page to a verified
+record.
+
+\subsection{Landing page and panel selection}
+\label{sec:dms-screen-home}
+
+The landing page states the purpose of the service in one line and immediately offers
+the two ways into the system: a record holder can complete a profile and manage the
+documents of a marriage, while a visitor can go straight to verification. The choice
+of panel below the fold separates the three audiences---authority, married person and
+public user---before any form is shown, which keeps the public pages free of the
+account controls that only a registered user needs.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/ss_dms_home}
+		\caption{Landing page of the Digital Marriage System: service summary,
+		         record-holder entry and choice of panel}
+		\label{fig:dms-home}
+	\end{center}
+\end{figure}
+
+\subsection{Marriage verification}
+\label{sec:dms-screen-verify}
+
+The verification page is the public face of the record. A certificate can be checked
+by its certificate number, by the marriage identifier or by the token embedded in the
+QR code printed on the certificate, and a separate marital-status check answers a
+different question---whether a registered marriage exists for a national identity or
+birth certificate number---without disclosing the record. The panel at the foot of the
+page explains what is and is not shown: the confirmation of status and of the validity
+of the certificate, with the personal information of the couple marked as restricted.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/ss_dms_verify}
+		\caption{Marriage verification page: lookup by certificate number, marriage
+		         ID or QR token, with a separate marital-status check}
+		\label{fig:dms-verify}
+	\end{center}
+\end{figure}
+
+\subsection{Marriage authority directory}
+\label{sec:dms-screen-directory}
+
+The authority finder answers the question that precedes a registration: which office
+is responsible for this marriage. Results are narrowed by religion and by district,
+and each card carries the type of authority, its office and its registration area,
+with the verified badge shown only for authorities that have completed approval.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/ss_dms_authority_list}
+		\caption{Marriage authority directory: filtering by religion and district,
+		         with verification status on each office card}
+		\label{fig:dms-authority-list}
+	\end{center}
+\end{figure}
+
+\subsection{Marriage authority profile}
+\label{sec:dms-screen-profile}
+
+Selecting a card opens the public profile of the office, which is the page a citizen
+uses to plan a visit: the registrar and the office, the service area, the office
+address, the e-mail address, the office hours, the years of experience and the public
+documents of the authority. The profile is maintained by the office itself from the
+authority panel, while the verification badge remains administrative.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/ss_dms_authority_profile}
+		\caption{Marriage authority profile: registrar, office details, service area,
+		         office hours and public documents}
+		\label{fig:dms-authority-profile}
+	\end{center}
+\end{figure}
+
+\newpage
+
+\section{Project 02: ZKTeco F18 Real-Time Attendance Bridge}
+\label{sec:zkteco}
+
+\subsection{Problem statement}
+\label{sec:zkteco-problem}
+
+The ZKTeco F18 is a standalone fingerprint terminal~\cite{zktecof18}. On its own it stores the
+punches of employees in its own memory: to move attendance into an HR system, an
+administrator either walks to the device with a USB stick or uses a vendor utility
+that exports a file. The data is real, but it is late, manual and invisible to the
+office. Concretely, the situation before the project was as follows:
+
+\begin{itemize}
+	\item fingerprint punches stayed on the standalone scanner, and nothing reached
+	      the HR system by itself;
+	\item records were copied over USB or exported by hand at the end of the day;
+	\item HR data lagged behind reality, so payroll and late or early reports were
+	      prone to error;
+	\item there was no way to tell from the office whether the scanner was online or
+	      had silently gone offline;
+	\item there was no timestamped audit trail of which employee punched and when.
+\end{itemize}
+
+\subsection{Solution}
+\label{sec:zkteco-solution}
+
+The bridge is a Node.js service that inverts the direction of the data flow: instead
+of a person collecting records from the device, the device pushes each punch to the
+bridge the moment it occurs. The service accepts the connection on port 4370,
+interprets the record, broadcasts it as clean JSON over a WebSocket on port 8080,
+and forwards each accepted scan to the HR attendance API immediately. A live
+dashboard shows device status, the incoming scan feed and the connection history,
+and records retransmitted by the device are de-duplicated so that the log is never
+double-counted. The implementation is maintained in the company's
+repository~\cite{zkbridge}.
+
+Two properties of the device drove the design. The first is that the F18 appears in
+the field with two different firmware dialects: older units speak the legacy raw-line
+push protocol, while newer ones speak HTTP-ADMS. Rather than pinning the service to
+one of them, the push server inspects each connection as it arrives and selects the
+parser that matches, so the same binary serves both generations of hardware. The
+second is that a terminal will happily retransmit records it believes were not
+acknowledged, so every record is checked against what has already been accepted
+before it is broadcast, which is what makes the duplicate prevention possible.
+Figure~\ref{fig:zkteco-architecture} shows how the components fit together, and
+Figure~\ref{fig:zkteco-problem-solution} contrasts the manual workflow with the one
+the bridge provides.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/architecture}
+		\caption{Architecture of the attendance bridge: the terminal pushes each
+		         punch to the Node.js service, which parses and de-duplicates it and
+		         broadcasts it to the dashboard, the API layer and the HR system}
+		\label{fig:zkteco-architecture}
+	\end{center}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/problem-solution}
+		\caption{Attendance workflow before and after the bridge: manual collection
+		         from the standalone terminal versus a real-time push into the HR
+		         system}
+		\label{fig:zkteco-problem-solution}
+	\end{center}
+\end{figure}
+
+\subsection{Implementation and results}
+\label{sec:zkteco-results}
+
+The bridge is divided into small modules rather than one script: a configuration
+file holding the device address, the whitelist, the address to bind and the two
+ports; an entry point with the start-up banner and a health watchdog; the push server
+that owns the listening socket and detects the protocol; a parser that turns an
+ATTLOG packet into records with a user identifier, a check type, a verification mode
+and a timestamp; a WebSocket hub that broadcasts the JSON and replays the last fifty
+scans plus the current device state to a client that connects late; an API forwarder
+that hands each accepted scan to the HR endpoint; and the dashboard itself.
+
+On start-up the service reports which interface it is bound to and the device address
+it expects, which made it possible to diagnose network problems from the console
+before any record was involved. When the terminal registers, the service records its
+serial number, firmware version and source address, marks the device as connected,
+and then parses each attendance record as it arrives. Each record is logged with the
+employee identifier, the check type and the time of the scan, and the response
+returned by the HR API is written next to it, so the log doubles as the audit trail
+that was missing before. Figure~\ref{fig:zkteco-log} shows the service processing a
+batch of records, and Figure~\ref{fig:zkteco-dashboard} shows the dashboard used by
+the office staff.
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.95\textwidth]{Images/console-output}
+		\caption{Console output of the bridge: device registration, protocol
+		         detection, parsed attendance records and HR attendance API
+		         responses}
+		\label{fig:zkteco-log}
+	\end{center}
+\end{figure}
+
+\begin{figure}[H]
+	\begin{center}
+		\includegraphics[width=0.92\textwidth]{Images/dashboard-live}
+		\caption{Live attendance dashboard: device connection status, real-time
+		         fingerprint feed with check-in and check-out times, and connection
+		         history}
+		\label{fig:zkteco-dashboard}
+	\end{center}
+\end{figure}
+
+\subsection{Configuration and deployment}
+\label{sec:zkteco-config}
+
+The bridge is installed on a workstation on the same network as the terminal. The
+machine's own local address is used as the bind address, the device address is added
+to the whitelist, and the two ports are opened in the host firewall---a requirement
+that is easy to miss, because a default-deny firewall drops the device's packets
+silently and the terminal then reports itself as connected while nothing reaches the
+bridge. On the device, the cloud server entry is enabled with the workstation address
+and port 4370. Table~\ref{tab:bridge-config} summarises the settings.
+
+\begin{table}[H]
+	\caption{Configuration parameters of the attendance bridge}
+	\label{tab:bridge-config}
+	\begin{center}
+		\begin{tabular}{@{}p{0.24\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+			\toprule
+			Setting & Value & Purpose \\
+			\midrule
+			\texttt{bindIp} & LAN address of the host & Interface the push server
+			                  listens on; must be an address the host owns \\
+			\texttt{pushPort} & 4370 & Port the terminal pushes attendance to \\
+			\texttt{wsPort} & 8080 & Port on which clients receive the JSON feed \\
+			\texttt{deviceIp} & Address of the terminal & Informational; identifies
+			                  the expected device \\
+			\texttt{allowedDeviceIps} & Device, host and loopback & Whitelist of
+			                  addresses allowed to connect \\
+			Server address & Address of the host & Entered on the terminal under
+			                  Comm $\rightarrow$ Cloud Server (ADMS) \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+\end{table}
+
+\subsection{Troubleshooting}
+\label{sec:zkteco-troubleshooting}
+
+Most of the faults met during deployment were network faults rather than code faults,
+and they presented in a way that pointed away from the real cause: a blocked port
+looks like a silent device, and a missing whitelist entry looks like a rejected
+scanner. Table~\ref{tab:bridge-troubleshooting} records the faults, their causes and
+the fix that resolved them, which turned out to be the most useful part of the
+documentation for the team that took the service over.
+
+\begin{table}[H]
+	\caption{Faults encountered during deployment and the fix applied}
+	\label{tab:bridge-troubleshooting}
+	\begin{center}
+		\begin{tabular}{@{}p{0.29\textwidth}p{0.29\textwidth}p{0.32\textwidth}@{}}
+			\toprule
+			Symptom & Cause & Fix \\
+			\midrule
+			Device shows as connected but no records arrive & Firewall dropping the
+			                  push packets & Allow ports 4370 and 8080 on the host \\
+			Service will not start, address already in use & Previous instance still
+			                  holding the ports & Release ports 4370 and 8080, then
+			                  restart \\
+			Cannot bind to the configured address & Address does not belong to the
+			                  host & Use the host's own LAN address or the wildcard
+			                  address \\
+			Connection rejected by the service & Device address missing from the
+			                  whitelist & Add the terminal to the allowed addresses \\
+			Device connects and disconnects repeatedly & Acknowledgement format the
+			                  firmware does not accept & Protocol detection now covers
+			                  both line and HTTP modes \\
+			Warnings about an unknown command & Firmware speaks HTTP-ADMS rather than
+			                  the legacy line protocol & Mode detected per connection
+			                  instead of configured \\
+			\bottomrule
+		\end{tabular}
+	\end{center}
+\end{table}
+
+\section{Testing and Debugging}
+\label{sec:testing}
+
+Testing followed the change being made. For the web application, each module was
+exercised in the browser at desktop, tablet and mobile widths before it was handed
+over, and the verification flow was checked with both valid and invalid search
+inputs. For the bridge, a simulated device and a demonstration client were written
+so that the service could be tested without the terminal on the desk: the simulated
+device pushed a short sequence of punches, and the client printed exactly the JSON
+that an API consumer receives, which made it possible to change the parser without
+carrying the hardware to the workstation.
+
+Records were then traced end to end with the real terminal: from the push listener,
+through the JSON broadcast, the dashboard and the HR API response. Because the bridge
+deals with records arriving from hardware, particular attention was paid to
+duplicated submissions and to behaviour when the device disconnects and reconnects,
+and to the order of the events when the service is restarted with the terminal still
+powered on. Debugging was done mainly from logs, which is why the service prints the
+protocol it detected, the parsed fields of each record and the API response next to
+it.

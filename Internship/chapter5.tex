@@ -1,0 +1,97 @@
+% ------------------------------------------------------------------------------
+% Chapter 5 - Outcomes of the Internship
+% ------------------------------------------------------------------------------
+\chapter{Outcomes of the Internship}
+\label{cha:outcomes}
+
+\section{Technical Skills Acquired}
+\label{sec:technical-skills}
+
+The internship turned a familiarity with HTML, CSS and JavaScript into a working
+knowledge of how a web application is actually assembled and kept running. On the
+client side, this meant writing structured HTML5, styling with SCSS instead of a
+single global stylesheet, and building responsive layouts with the Bootstrap 5 grid
+so that one page serves desktop, tablet and mobile. On the server side, it meant
+writing Node.js services, storing data in Cloudflare D1 and files in R2, and
+understanding why configuration belongs outside the code.
+
+The two projects added skills that coursework had not covered. The marriage
+platform gave practice in designing a verification flow that is safe to expose
+publicly while keeping the authority panel restricted. The attendance bridge
+required hardware-to-web integration: listening for a device that pushes binary and
+HTTP requests, detecting which protocol a particular firmware speaks, acknowledging
+records correctly so the device does not resend them, and publishing the result as
+JSON over a WebSocket. That project was also the first time the intern had to reason
+about clock time, duplicate records and audit trails as engineering problems rather
+than as details.
+
+\section{Soft Skills Developed}
+\label{sec:soft-skills}
+
+Three soft skills improved noticeably. The first was communication: a task that is
+ambiguous has to be clarified before it is built, and progress has to be reported in
+terms a non-developer can follow. The second was working to a schedule; a client
+delivery date does not move because a feature was interesting to build. The third
+was professional discipline---committing code with meaningful messages, documenting
+what was delivered, and treating client records as confidential rather than as test
+data. Working alongside experienced developers also made code review feel normal
+rather than personal.
+
+\section{Challenges Faced During the Internship}
+\label{sec:challenges}
+
+Two technical problems took most of the effort on the attendance bridge.
+
+\paragraph{Supporting two firmware modes.} The terminal can be configured to speak
+either the legacy raw-TCP PUSH protocol or the newer HTTP-ADMS protocol, and the
+deployed units were not all on the same firmware. A service written for one mode
+received nothing at all from a device speaking the other, and the failure looked
+identical to a network fault. The solution was to detect the protocol per
+connection, at the point where the first bytes arrive, and to handle each mode with
+its own parser behind a common record interface; an acknowledgement handshake state
+machine was added so that the device receives the reply it expects in both modes.
+
+\paragraph{Incorrect clock time reported by the device.} The timestamps produced by
+the terminal's own clock did not match the actual time of the scan, which would have
+corrupted every attendance report built on top of it. Rather than trust the clock,
+the time of the fingerprint scan is taken from the raw JSON record extracted at the
+moment the punch is received, and that value is what is stored and forwarded to the
+HR API.
+
+A third, less technical challenge was the shortage of documentation for the older
+firmware. Most of the protocol behaviour had to be established by observing the
+device's traffic and the service's own logs, which is why logging was given so much
+attention in the final implementation.
+
+\section{Learning Outcomes}
+\label{sec:learning-outcomes}
+
+At the end of the attachment the main outcomes can be summarised as follows:
+
+\begin{itemize}
+	\item hands-on experience of full-stack web and backend development in a
+	      commercial setting, rather than in coursework;
+	\item contribution to two real projects, the Digital Marriage System and the
+	      ZKTeco F18 attendance bridge, both used by their intended users;
+	\item practical understanding of hardware-to-web integration, real-time
+	      communication over WebSockets and responsive interface design;
+	\item stronger debugging and problem-solving habits, particularly in diagnosing
+	      failures that produce no error message at all;
+	\item familiarity with professional software workflow, Git-based collaboration
+	      and the standards the industry expects of a junior developer.
+\end{itemize}
+
+\section{Career Opportunities}
+\label{sec:career}
+
+The internship ended with an outcome that was not planned at the start: on
+completion of the attachment the company offered a full-time position, which the
+intern accepted. The offer was based on the work delivered during the three
+months---the modules of the marriage platform and the attendance
+bridge---rather than on a separate interview exercise.
+
+Beyond that immediate result, the experience clarified which part of software
+engineering to pursue. Working on the bridge showed that backend and integration
+work, where a system has to meet a device or a third-party service on its own terms,
+is more interesting than purely presentational work; that is the direction in which
+the skills developed here are being taken.

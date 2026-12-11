@@ -1,5 +1,19 @@
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1.1}{\ignorespaces This is a figure caption, note how it appears underneath the figure.}}{3}{figure.caption.12}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Corporate logo of Variation Communications Ltd}}{4}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Digital Marriage System on desktop, tablet and mobile: one responsive interface rather than a separate application for each device}}{6}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Landing page of the Digital Marriage System: public entry points to verification and to the marriage authority and married-person panels}}{6}{figure.caption.14}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Landing page of the Digital Marriage System: service summary, record-holder entry and choice of panel}}{17}{figure.caption.17}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Marriage verification page: lookup by certificate number, marriage ID or QR token, with a separate marital-status check}}{18}{figure.caption.18}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Marriage authority directory: filtering by religion and district, with verification status on each office card}}{18}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Marriage authority profile: registrar, office details, service area, office hours and public documents}}{19}{figure.caption.20}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Architecture of the attendance bridge: the terminal pushes each punch to the Node.js service, which parses and de-duplicates it and broadcasts it to the dashboard, the API layer and the HR system}}{21}{figure.caption.21}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Attendance workflow before and after the bridge: manual collection from the standalone terminal versus a real-time push into the HR system}}{21}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Console output of the bridge: device registration, protocol detection, parsed attendance records and HR attendance API responses}}{22}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Live attendance dashboard: device connection status, real-time fingerprint feed with check-in and check-out times, and connection history}}{23}{figure.caption.24}%
+\addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
